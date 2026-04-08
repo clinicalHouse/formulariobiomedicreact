@@ -1,0 +1,1088 @@
+/* ============================================
+   ESTILOS BASE Y GENERALES
+============================================ */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Contenedor principal */
+.container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* ============================================
+   ANIMACIONES
+============================================ */
+
+@keyframes fadeInUp {
+    from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.main-content {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* ============================================
+   SIDEBAR MEJORADO
+============================================ */
+
+.sidebar {
+    width: 250px;
+    background: linear-gradient(180deg, #2c2a9b, #5764c7);
+    color: #fff;
+    height: 100vh;
+    padding: 20px 0;
+    position: fixed;
+    left: 0;
+    top: 0;
+    transition: width 0.3s ease, left 0.3s ease;
+    z-index: 1000;
+    overflow: hidden;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+.sidebar h2 {
+    font-size: 1.5em;
+    color: #fff;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.sidebar .logo {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 0 20px;
+}
+
+.sidebar .logo img {
+    transition: transform 0.3s ease;
+}
+
+.sidebar .logo img:hover {
+    transform: scale(1.05);
+}
+
+.sidebar .logo-text {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 1.1em;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar.collapsed .logo-text {
+    display: none;
+}
+
+/* Menú de navegación */
+.nav-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nav-item {
+    margin: 8px 0;
+    position: relative;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: #fff;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    position: relative;
+}
+
+.nav-link i {
+    min-width: 24px;
+    font-size: 18px;
+    margin-right: 12px;
+    transition: margin 0.3s ease;
+}
+
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+.sidebar.collapsed .nav-link i {
+    margin-right: 0;
+}
+
+.sidebar.collapsed .nav-link span {
+    display: none;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    transform: translateX(5px);
+}
+
+.sidebar.collapsed .nav-link:hover {
+    transform: translateX(0) scale(1.05);
+}
+
+/* Tooltips para sidebar colapsado */
+.sidebar.collapsed .nav-link::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 75px;
+    background: #333;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    font-size: 13px;
+    z-index: 10;
+}
+
+.sidebar.collapsed .nav-link:hover::after {
+    opacity: 1;
+}
+
+/* Botón toggle sidebar - CORREGIDO */
+.toggle-sidebar {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    font-size: 20px;
+    background: #2c2a9b;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 1100;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.toggle-sidebar:hover {
+    transform: scale(1.05);
+    background: #1d1a7a;
+}
+
+/* ============================================
+   MAIN CONTENT
+============================================ */
+
+.main-content {
+    margin-left: 250px;
+    padding: 30px;
+    background: #f4f6f9;
+    min-height: 100vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: 70px;
+}
+
+/* ============================================
+   HEADER SUPERIOR MEJORADO
+============================================ */
+
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+.header-left h1 {
+    margin: 0 0 5px 0;
+    font-size: 1.8em;
+    color: #2c2a9b;
+    font-weight: 600;
+}
+
+.breadcrumb {
+    font-size: 0.9em;
+    color: #6c757d;
+}
+
+.breadcrumb a {
+    color: #2c2a9b;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+    color: #1d1a7a;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1em;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+}
+
+.btn-refresh {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #495057;
+}
+
+.btn-refresh:hover {
+    background: #e9ecef;
+    transform: translateY(-2px);
+}
+
+/* Header antiguo (mantener para otras páginas) */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    margin: 0;
+    color: #333;
+}
+
+/* ============================================
+   CARDS MEJORADAS
+============================================ */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    transition: width 0.25s ease;
+}
+
+.card-pendientes::before {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+}
+
+.card-revisados::before {
+    background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%);
+}
+
+.card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.card:hover::before {
+    width: 100%;
+    opacity: 0.1;
+}
+
+.card-icon {
+    font-size: 2.5em;
+    min-width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.card-pendientes .card-icon {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    box-shadow: 0 4px 12px rgba(253, 160, 133, 0.3);
+}
+
+.card-revisados .card-icon {
+    background: linear-gradient(135deg, #96fbc4 0%, #a8edea 100%);
+    box-shadow: 0 4px 12px rgba(150, 251, 196, 0.3);
+}
+
+.card-content {
+    flex: 1;
+}
+
+.card-label {
+    font-size: 0.9em;
+    color: #6c757d;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.card-value {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #2c2a9b;
+}
+
+/* ============================================
+   TABLA MEJORADA CON FILTROS
+============================================ */
+
+.tabla-container {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.tabla-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.tabla-header h3 {
+    margin: 0;
+    color: #2c2a9b;
+    font-size: 1.4em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tabla-filters {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-group label {
+    font-size: 0.85em;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.filter-group select {
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-group select:focus {
+    outline: none;
+    border-color: #2c2a9b;
+    box-shadow: 0 0 0 3px rgba(44, 42, 155, 0.1);
+}
+
+/* Tabla con scroll y header sticky */
+.table-wrapper {
+    max-height: 600px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #f8f9fa;
+}
+
+th, td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+th {
+    background: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+th a {
+    color: #495057;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+th a:hover {
+    color: #2c2a9b;
+}
+
+td {
+    color: #495057;
+    font-size: 0.9em;
+}
+
+tbody tr {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+tbody tr:hover {
+    background: #f8f9fb;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+}
+
+.empty-table {
+    padding: 30px !important;
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* ============================================
+   BADGES DE ESTADO MEJORADOS
+============================================ */
+
+.estado-pendiente,
+.estado-completado {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.estado-pendiente {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffc107;
+}
+
+.estado-completado {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #28a745;
+}
+
+/* Estados antiguos (mantener compatibilidad) */
+.status.pending {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.status.completed {
+    color: #004085;
+    background-color: #cce5ff;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+/* ============================================
+   BOTONES MEJORADOS
+============================================ */
+
+.btn-review {
+    background: #2c2a9b;
+    color: #fff;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85em;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-review:hover {
+    background: #1d1a7a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(44, 42, 155, 0.3);
+}
+
+.action-link {
+    color: #007bff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+    color: #0056b3;
+}
+
+/* Notification Button */
+.notification-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    font-size: 1em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notification-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+.btn {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   PAGINACIÓN MEJORADA
+============================================ */
+
+.paginacion {
+    margin-top: 25px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.paginacion a,
+.paginacion span {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #495057;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+}
+
+.paginacion a:hover {
+    background: #2c2a9b;
+    color: #fff;
+    border-color: #2c2a9b;
+    transform: translateY(-2px);
+}
+
+.paginacion .actual {
+    background: #2c2a9b;
+    color: #fff;
+    border-color: #2c2a9b;
+}
+
+/* ============================================
+   FORMULARIOS
+============================================ */
+
+.formulario-pendiente {
+    background-color: #e9ecef;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+.form-container {
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: left;
+}
+
+.form-container h2 {
+    font-size: 24px;
+    color: #2c2a9b;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="date"],
+select {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="date"]:focus,
+select:focus {
+    outline: none;
+    border-color: #2c2a9b;
+    box-shadow: 0 0 0 3px rgba(44, 42, 155, 0.1);
+}
+
+input[type="radio"] {
+    margin-right: 5px;
+}
+
+label[for="am"],
+label[for="pm"] {
+    font-weight: normal;
+    margin-right: 20px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background-color: #2c2a9b;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+button[type="submit"]:hover {
+    background-color: #1d1a7a;
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   INFORMES
+============================================ */
+
+.informe-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 40px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.informe-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c2a9b;
+}
+
+.informe-container form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.informe-container label {
+    display: block;
+    margin-bottom: 5px;
+    width: 100%;
+    box-sizing: border-box;
+    font-weight: 600;
+}
+
+.informe-container select,
+.informe-container input[type="date"] {
+    width: calc(50% - 10px);
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+}
+
+.informe-container select:focus,
+.informe-container input[type="date"]:focus {
+    outline: none;
+    border-color: #2c2a9b;
+}
+
+.informe-container button[type="submit"] {
+    background-color: #2c2a9b;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.informe-container button[type="submit"]:hover {
+    background-color: #1d1a7a;
+    transform: translateY(-2px);
+}
+
+.informe-container table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.informe-container th,
+.informe-container td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.informe-container th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+/* ============================================
+   MENSAJES DE ERROR
+============================================ */
+
+.error-message {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+    padding: 15px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    margin: 20px auto;
+    max-width: 90%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.error-message h4 {
+    margin: 0;
+    margin-bottom: 10px;
+    font-size: 1.2em;
+}
+
+.error-message i {
+    margin-bottom: 10px;
+    font-size: 1.5em;
+    color: #721c24;
+}
+
+/* ============================================
+   UTILIDADES
+============================================ */
+
+.hidden { 
+    display: none !important; 
+}
+
+.menu-toggle {
+    display: none;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - MEJORADO
+============================================ */
+
+@media screen and (max-width: 768px) {
+    /* Sidebar en móviles */
+    .sidebar {
+        left: -250px;
+        box-shadow: none;
+        width: 250px !important;
+    }
+
+    .sidebar.visible {
+        left: 0;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+    }
+
+    .sidebar.collapsed {
+        left: -250px;
+        width: 250px !important;
+    }
+
+    /* Toggle button en móviles */
+    .toggle-sidebar {
+        left: 15px;
+        top: 15px;
+        z-index: 1100;
+    }
+
+    /* Main content en móviles */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 80px 15px 20px 15px;
+    }
+
+    /* Header */
+    .top-header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+
+    .header-left h1 {
+        font-size: 1.4em;
+    }
+
+    .breadcrumb {
+        font-size: 0.8em;
+    }
+
+    /* Cards */
+    .cards {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .card-icon {
+        font-size: 2em;
+        min-width: 50px;
+        height: 50px;
+    }
+
+    .card-value {
+        font-size: 1.8em;
+    }
+
+    /* Tabla */
+    .tabla-container {
+        padding: 15px;
+    }
+
+    .tabla-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tabla-header h3 {
+        font-size: 1.2em;
+    }
+
+    .tabla-filters {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-group select {
+        width: 100%;
+    }
+
+    .table-wrapper {
+        max-height: 400px;
+    }
+
+    table th, table td {
+        font-size: 0.85em;
+        padding: 10px 8px;
+    }
+
+    /* Paginación */
+    .paginacion {
+        gap: 5px;
+    }
+
+    .paginacion a,
+    .paginacion span {
+        padding: 8px 12px;
+        font-size: 0.85em;
+    }
+
+    /* Formularios */
+    .form-container {
+        max-width: 90%;
+        padding: 15px;
+    }
+
+    /* Informes */
+    .informe-container {
+        padding: 20px;
+    }
+
+    .informe-container select,
+    .informe-container input[type="date"] {
+        width: 100%;
+    }
+
+    /* Overlay para cerrar sidebar */
+    body::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar.visible ~ body::after,
+    body.sidebar-open::after {
+        opacity: 1;
+        pointer-events: all;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .card-label {
+        font-size: 0.8em;
+    }
+
+    .card-value {
+        font-size: 1.6em;
+    }
+
+    .btn-review {
+        padding: 6px 12px;
+        font-size: 0.8em;
+    }
+
+    .top-header {
+        padding: 12px 15px;
+    }
+
+    .main-content {
+        padding: 70px 10px 15px 10px;
+    }
+}

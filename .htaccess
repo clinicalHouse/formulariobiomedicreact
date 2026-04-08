@@ -1,0 +1,25 @@
+# .htaccess (sólo modificamos la primera pareja)
+
+RewriteEngine On
+RewriteBase /
+
+######## 1) redirección solo cuando el MÉTODO no sea POST ########
+RewriteCond %{REQUEST_METHOD} !POST                 [NC]
+RewriteCond %{THE_REQUEST} \s([^.]+)\.php[\s?]      [NC]
+RewriteCond %{DOCUMENT_ROOT}/%1.php -f
+RewriteRule ^ %1 [L,R=301,NC]
+
+######## 2) servir .php cuando falte la extensión ########
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$  $1.php  [L,NC,QSA]
+
+
+# Activa el motor de reescritura de URLs
+RewriteEngine On
+
+# Condición: Aplicar la regla solo si la solicitud es para el directorio raíz
+RewriteCond %{REQUEST_URI} ^/$
+
+# Regla: Redirige permanentemente (301) la raíz a login.php
+RewriteRule ^(.*)$ login.php [R=301,L]
