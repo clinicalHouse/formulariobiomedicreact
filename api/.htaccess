@@ -1,35 +1,45 @@
-# Configuración de CORS a nivel de servidor (Apache) para Hostinger
+# -------------------------------------------------------
+# CORS: Manejar preflight OPTIONS directamente en Apache.
+# Funciona con LiteSpeed y Apache en Hostinger.
+# -------------------------------------------------------
 <IfModule mod_headers.c>
-    # Capturar el origen de la petición
-    SetEnvIf Origin "http(s)?://(localhost:5173|formulariobiomedicareact\.vercel\.app)$" AccessControlAllowOrigin=$0
-    
-    # Aplicar las cabeceras solo si el origen está permitido
-    Header add Access-Control-Allow-Origin %{AccessControlAllowOrigin}e env=AccessControlAllowOrigin
-    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
-    Header set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
-    header set Access-Control-Allow-Credentials "true"
+    # Orígenes permitidos (localhost y Vercel)
+    SetEnvIf Origin "^http://localhost:5173$" CORS_ORIGIN=http://localhost:5173
+    SetEnvIf Origin "^https?://[a-zA-Z0-9\-]+\.vercel\.app$" CORS_ORIGIN=$0
+    SetEnvIf Origin "^https://formulariobiomedica\.clinicalhouse\.co$" CORS_ORIGIN=$0
 
-    # Responder 204 No Content inmediatamente para peticiones OPTIONS
-    RewriteEngine On
-    RewriteCond %{REQUEST_METHOD} OPTIONS
-    RewriteRule ^(.*)$ $1 [R=204,L]
+    Header always set Access-Control-Allow-Origin %{CORS_ORIGIN}e env=CORS_ORIGIN
+    Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+    Header always set Access-Control-Allow-Credentials "true"
+    Header always set Vary "Origin"
 </IfModule>
 
+# -------------------------------------------------------
+# Responder 204 a peticiones OPTIONS (preflight CORS)
+# sin pasar por PHP. Esto es crítico para Hostinger/LiteSpeed.
+# -------------------------------------------------------
 RewriteEngine On
+RewriteCond %{REQUEST_METHOD} ^OPTIONS$
+RewriteRule ^ - [R=204,L]
 
+# -------------------------------------------------------
+# Rutas limpias de la API v1
+# -------------------------------------------------------
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^v1/auth/login/?$ v1/auth/login.php [L,QSA]
-RewriteRule ^v1/admin/users/?$ v1/admin_users.php [L,QSA]
-RewriteRule ^v1/admin/areas/?$ v1/admin_areas.php [L,QSA]
-RewriteRule ^v1/admin/forms/?$ v1/admin_forms.php [L,QSA]
-RewriteRule ^v1/admin/forms/review/?$ v1/admin_forms_review.php [L,QSA]
-RewriteRule ^v1/admin/reset-users/?$ v1/admin_reset_users.php [L,QSA]
-RewriteRule ^v1/user-signatures/?$ v1/user_signatures.php [L,QSA]
-RewriteRule ^v1/dashboard/?$ v1/dashboard.php [L,QSA]
-RewriteRule ^v1/public/forms/options/?$ v1/public_forms_options.php [L,QSA]
-RewriteRule ^v1/public/forms/responsables/?$ v1/public_form_responsables.php [L,QSA]
-RewriteRule ^v1/forms/?$ v1/forms.php [L,QSA]
-RewriteRule ^v1/inventario/?$ v1/inventario.php [L,QSA]
-RewriteRule ^v1/inventario/([0-9]+)/?$ v1/inventario.php?id=$1 [L,QSA]
-RewriteRule ^v1/?$ v1/index.php [L,QSA]
+
+RewriteRule ^v1/auth/login/?$                 v1/auth/login.php [L,QSA]
+RewriteRule ^v1/admin/users/?$                v1/admin_users.php [L,QSA]
+RewriteRule ^v1/admin/areas/?$                v1/admin_areas.php [L,QSA]
+RewriteRule ^v1/admin/forms/review/?$         v1/admin_forms_review.php [L,QSA]
+RewriteRule ^v1/admin/forms/?$                v1/admin_forms.php [L,QSA]
+RewriteRule ^v1/admin/reset-users/?$          v1/admin_reset_users.php [L,QSA]
+RewriteRule ^v1/user-signatures/?$            v1/user_signatures.php [L,QSA]
+RewriteRule ^v1/dashboard/?$                  v1/dashboard.php [L,QSA]
+RewriteRule ^v1/public/forms/options/?$       v1/public_forms_options.php [L,QSA]
+RewriteRule ^v1/public/forms/responsables/?$  v1/public_form_responsables.php [L,QSA]
+RewriteRule ^v1/forms/?$                      v1/forms.php [L,QSA]
+RewriteRule ^v1/inventario/([0-9]+)/?$        v1/inventario.php?id=$1 [L,QSA]
+RewriteRule ^v1/inventario/?$                 v1/inventario.php [L,QSA]
+RewriteRule ^v1/?$                            v1/index.php [L,QSA]
