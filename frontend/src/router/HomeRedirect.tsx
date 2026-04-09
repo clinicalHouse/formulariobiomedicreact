@@ -1,0 +1,9 @@
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../authContext/AuthContext';
+import { isDashboardUser } from '../types/auth';
+
+export function HomeRedirect() {
+  const { user } = useAuth();
+
+  return <Navigate to={isDashboardUser(user) ? '/dashboard' : '/formulario'} replace />;
+}
