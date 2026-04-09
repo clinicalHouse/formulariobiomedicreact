@@ -347,9 +347,6 @@ export function FormularioPage() {
     </section>
   );
 }
-    </section>
-  );
-}
 
 function PublicNotice({
   tone,
