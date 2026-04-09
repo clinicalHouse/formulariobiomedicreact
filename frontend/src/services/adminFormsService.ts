@@ -1,4 +1,4 @@
-import { apiRequest } from '../api/apiClient';
+import { apiRequest, API_BASE_URL } from '../api/apiClient';
 import type {
   AdminFormsResponse,
   ResetUsersResponse,
@@ -41,7 +41,7 @@ export function updateAdminForm(token: string | null, payload: UpdateAdminFormPa
 }
 
 export function submitFormReviewWithSignature(token: string | null, formData: FormData) {
-  return fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost/api/v1'}/admin_forms_review`, {
+  return fetch(`${API_BASE_URL}/admin/forms/review`, {
     method: 'POST',
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -55,5 +55,5 @@ export function submitFormReviewWithSignature(token: string | null, formData: Fo
 }
 
 export function getUserSignatures(token: string | null) {
-  return apiRequest<UserSignaturesResponse>('/user_signatures', { token });
+  return apiRequest<UserSignaturesResponse>('/user-signatures', { token });
 }

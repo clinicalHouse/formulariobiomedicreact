@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, User, MapPin, Clock, Calendar, CheckSquare, MessageSquare, PenTool, Upload } from 'lucide-react';
 import { useAuth } from '../authContext/AuthContext';
 import { getAdminFormDetail, submitFormReviewWithSignature, getUserSignatures } from '../services/adminFormsService';
+import { getImageUrl } from '../api/apiClient';
 import type { AdminFormDetail, UserSignatureItem } from '../types/adminForms';
 
 export function AdminFormDetailPage() {
@@ -139,11 +140,11 @@ export function AdminFormDetailPage() {
                     <p className="text-xs uppercase tracking-wider text-emerald-600 font-bold">Observaciones del Supervisor</p>
                     <p className="mt-1 text-slate-700 leading-relaxed italic">"{form.supervisor_observaciones || 'Sin observaciones'}"</p>
                   </div>
-                  {form.supervisor_firma && (
+                   {form.supervisor_firma && (
                     <div>
                         <p className="text-xs uppercase tracking-wider text-emerald-600 font-bold mb-2">Firma Digital</p>
                         <div className="inline-block rounded-xl bg-white p-2 border border-emerald-100">
-                            <img src={form.supervisor_firma} alt="Firma Supervisor" className="max-h-24 object-contain" />
+                            <img src={getImageUrl(form.supervisor_firma)} alt="Firma Supervisor" className="max-h-24 object-contain" />
                         </div>
                     </div>
                   )}
@@ -198,7 +199,7 @@ export function AdminFormDetailPage() {
                         }`}
                       >
                         <img 
-                          src={sig.ruta_firma} 
+                          src={getImageUrl(sig.ruta_firma)} 
                           alt={`Firma ${sig.id}`} 
                           className="h-16 w-full object-contain mix-blend-multiply transition-opacity group-hover:opacity-80" 
                         />

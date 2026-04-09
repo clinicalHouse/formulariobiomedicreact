@@ -9,8 +9,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     api_json(['ok' => false, 'message' => 'Metodo no permitido.'], 405);
 }
 
-$sedes = $conn->query('SELECT id, nombre_sede FROM sedes ORDER BY nombre_sede')->fetch_all(MYSQLI_ASSOC);
-$areas = $conn->query('SELECT id, nombre_area FROM areas ORDER BY nombre_area')->fetch_all(MYSQLI_ASSOC);
+$sedes = $conn->query('SELECT id, nombre_sede FROM sedes ORDER BY nombre_sede ASC')->fetch_all(MYSQLI_ASSOC);
+$areas = $conn->query('SELECT id, nombre_area FROM areas ORDER BY nombre_area ASC')->fetch_all(MYSQLI_ASSOC);
 
 api_json([
     'ok' => true,

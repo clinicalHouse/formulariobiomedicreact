@@ -122,29 +122,54 @@ export function FormularioPage() {
     );
   }
 
+  const [areaQuery, setAreaQuery] = useState('');
+
+  const filteredAreas = areas.filter(a => 
+    a.nombre_area.toLowerCase().includes(areaQuery.toLowerCase())
+  );
+
+  const allFilteredSelected = filteredAreas.length > 0 && 
+    filteredAreas.every(a => selectedAreas.includes(a.id));
+
+  function toggleAllFiltered() {
+    if (allFilteredSelected) {
+      const filteredIds = filteredAreas.map(a => a.id);
+      setSelectedAreas(current => current.filter(id => !filteredIds.includes(id)));
+    } else {
+      const newIds = [...new Set([...selectedAreas, ...filteredAreas.map(a => a.id)])];
+      setSelectedAreas(newIds);
+    }
+  }
+
   return (
-    <section className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="rounded-[28px] bg-white/90 p-6 shadow-panel sm:p-8">
-        <p className="text-sm uppercase tracking-[0.35em] text-tide">Formulario publico</p>
-        <h1 className="mt-3 font-display text-4xl text-ink">Limpieza y desinfeccion</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-          Este flujo ya no requiere login como el formulario actual. La API publica solo expone sedes,
-          areas y una busqueda limitada de responsables, sin tokens ni datos sensibles.
+    <section className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-10">
+      {/* Header Section */}
+      <div className="rounded-[32px] bg-white/95 p-8 shadow-panel backdrop-blur-sm sm:p-10">
+        <div className="inline-flex rounded-2xl bg-tide/10 p-4 text-tide">
+          <CheckCircle2 size={28} />
+        </div>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.4em] text-tide/80">Operativo • Público</p>
+        <h1 className="mt-4 font-display text-4xl leading-tight text-ink sm:text-5xl">Limpieza y Desinfección</h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-500">
+          Registra las actividades diarias de higienización. Mobiles-first: diseñado para facilitar el reporte desde el consultorio.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-[28px] bg-white/90 p-6 shadow-panel sm:p-8">
-        {loading ? <PublicNotice tone="neutral" message="Cargando opciones del formulario..." /> : null}
+      <form onSubmit={handleSubmit} className="rounded-[32px] bg-white/95 p-8 shadow-panel backdrop-blur-sm sm:p-10">
+        {loading ? <PublicNotice tone="neutral" message="Cargando opciones..." /> : null}
         {error ? <PublicNotice tone="error" message={error} /> : null}
         {success ? <PublicNotice tone="success" message={success} /> : null}
 
-        <div className="grid gap-5 md:grid-cols-2">
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">Sede</span>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {/* Sede Selection */}
+          <label className="group block">
+            <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-slate-500 group-focus-within:text-tide transition-colors">
+              Sede Hospitalaria
+            </span>
             <select
               value={sedeId}
               onChange={(event) => setSedeId(event.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-tide"
+              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all appearance-none cursor-pointer"
               required
             >
               <option value="">Selecciona una sede</option>
@@ -156,113 +181,172 @@ export function FormularioPage() {
             </select>
           </label>
 
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">Fecha</span>
+          {/* Date Picker */}
+          <label className="group block">
+            <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-slate-500 group-focus-within:text-tide transition-colors">
+              Fecha del Reporte
+            </span>
             <input
               type="date"
               value={fecha}
               onChange={(event) => setFecha(event.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-tide"
+              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all"
               required
             />
           </label>
         </div>
 
-        <div className="mt-5">
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">Buscar responsable</span>
+        {/* Responsable Search */}
+        <div className="mt-8">
+          <label className="group block">
+            <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-slate-500 group-focus-within:text-tide transition-colors">
+              Responsable de la Limpieza
+            </span>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-3.5 text-slate-400" size={18} />
+              <Search className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-tide transition-colors" size={20} />
               <input
                 value={responsableQuery}
                 onChange={(event) => {
                   setResponsableQuery(event.target.value);
                   setResponsableId('');
                 }}
-                placeholder="Escribe al menos 2 letras"
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 outline-none focus:border-tide"
+                placeholder="Busca por tu nombre o usuario..."
+                className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 pl-14 pr-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all"
                 required
               />
             </div>
           </label>
 
-          <div className="mt-3 grid gap-2 rounded-2xl bg-slate-50 p-3">
-            {searching ? (
-              <div className="rounded-2xl bg-white px-4 py-3 text-sm text-slate-500">Buscando responsables...</div>
-            ) : null}
-
-            {!searching &&
-              responsables.map((responsable) => (
-                <button
-                  key={responsable.id}
-                  type="button"
-                  onClick={() => {
-                    setResponsableId(String(responsable.id));
-                    setResponsableQuery(responsable.username);
-                    setResponsables([]);
-                  }}
-                  className={`rounded-2xl px-4 py-3 text-left text-sm transition ${
-                    responsableId === String(responsable.id)
-                      ? 'bg-tide text-white'
-                      : 'bg-white text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {responsable.username}
-                </button>
-              ))}
-          </div>
+          {/* Search Results */}
+          {(searching || (responsables.length > 0 && !responsableId)) && (
+            <div className="mt-4 overflow-hidden rounded-2xl border-2 border-slate-100 bg-white shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
+              {searching ? (
+                <div className="px-5 py-4 text-sm text-slate-400 italic">Buscando coincidencias...</div>
+              ) : (
+                <div className="max-h-48 overflow-y-auto divide-y divide-slate-50">
+                  {responsables.map((responsable) => (
+                    <button
+                      key={responsable.id}
+                      type="button"
+                      onClick={() => {
+                        setResponsableId(String(responsable.id));
+                        setResponsableQuery(responsable.username);
+                        setResponsables([]);
+                      }}
+                      className="w-full px-5 py-4 text-left text-sm font-medium text-slate-700 hover:bg-tide/5 hover:text-tide transition-colors"
+                    >
+                      {responsable.username}
+                      <span className="ml-2 text-xs font-normal text-slate-400">Verificado</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="mt-5">
-          <p className="mb-3 text-sm font-medium text-slate-700">Turno</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+        {/* Turno Selection */}
+        <div className="mt-10">
+          <p className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-500">Turno de Ejecución</p>
+          <div className="grid gap-4 grid-cols-2">
             {(['AM', 'PM'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => setTurno(option)}
-                className={`rounded-2xl px-5 py-4 text-sm font-semibold transition ${
-                  turno === option ? 'bg-ink text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                className={`flex h-16 items-center justify-center rounded-2xl border-2 text-sm font-bold transition-all ${
+                  turno === option 
+                  ? 'border-ink bg-ink text-white shadow-md ring-4 ring-ink/10' 
+                  : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                {option === 'AM' ? 'Manana (AM)' : 'Tarde (PM)'}
+                {option === 'AM' ? 'Mañana (AM)' : 'Tarde (PM)'}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-6">
-          <p className="mb-3 text-sm font-medium text-slate-700">Areas a limpiar</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {areas.map((area) => {
-              const selected = selectedAreas.includes(area.id);
+        {/* Areas Checklist */}
+        <div className="mt-10">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Áreas a Limpiar</p>
+              <p className="text-sm text-slate-400 mt-1">Selecciona todos los espacios higienizados.</p>
+            </div>
+            <div className="flex gap-2">
+              <div className="relative flex-1 sm:w-48">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input 
+                  type="text"
+                  placeholder="Filtrar áreas..."
+                  value={areaQuery}
+                  onChange={e => setAreaQuery(e.target.value)}
+                  className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3 text-xs outline-none focus:border-tide transition-all"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={toggleAllFiltered}
+                className="h-10 rounded-xl bg-slate-100 px-4 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap"
+              >
+                {allFilteredSelected ? 'Quitar todos' : 'Marcar todos'}
+              </button>
+            </div>
+          </div>
 
-              return (
-                <button
-                  key={area.id}
-                  type="button"
-                  onClick={() => toggleArea(area.id)}
-                  className={`flex items-center justify-between rounded-2xl px-4 py-4 text-left text-sm transition ${
-                    selected ? 'bg-tide text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  <span className="font-medium">{area.nombre_area}</span>
-                  {selected ? <CheckCircle2 size={18} /> : null}
-                </button>
-              );
-            })}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {filteredAreas.length > 0 ? (
+              filteredAreas.map((area) => {
+                const selected = selectedAreas.includes(area.id);
+
+                return (
+                  <button
+                    key={area.id}
+                    type="button"
+                    onClick={() => toggleArea(area.id)}
+                    className={`flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all ${
+                      selected 
+                      ? 'border-tide bg-tide/5 text-tide ring-4 ring-tide/5' 
+                      : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
+                    }`}
+                  >
+                    <span className="text-sm font-bold truncate">{area.nombre_area}</span>
+                    <div className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all ${
+                      selected ? 'bg-tide border-tide text-white shadow-sm' : 'border-slate-200 bg-white'
+                    }`}>
+                      {selected ? <CheckCircle2 size={14} /> : null}
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="col-span-full py-10 text-center text-sm text-slate-400 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-100">
+                No se encontraron áreas con "{areaQuery}"
+              </div>
+            )}
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading || saving}
-          className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-ink px-6 py-4 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          <Send size={16} />
-          {saving ? 'Enviando...' : 'Enviar formulario'}
-        </button>
+        {/* Submit Section */}
+        <div className="mt-12 flex flex-col items-center gap-4">
+          <button
+            type="submit"
+            disabled={loading || saving || !responsableId || selectedAreas.length === 0}
+            className="w-full h-16 inline-flex items-center justify-center gap-3 rounded-[20px] bg-ink px-10 text-base font-bold text-white transition-all hover:bg-slate-800 hover:scale-[1.01] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 shadow-xl shadow-slate-200 sm:w-auto"
+          >
+            {saving ? (
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            ) : (
+              <Send size={20} />
+            )}
+            {saving ? 'Procesando Envío...' : 'Firmar y Enviar Reporte'}
+          </button>
+          <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Datos protegidos • Clinical House Biomedical</p>
+        </div>
       </form>
+    </section>
+  );
+}
     </section>
   );
 }

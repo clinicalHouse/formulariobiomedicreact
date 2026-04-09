@@ -111,7 +111,14 @@ export function DashboardPage() {
                     <td className="px-4 py-4">{row.area || 'Sin area'}</td>
                     <td className="px-4 py-4">{row.sede || 'Sin sede'}</td>
                     <td className="px-4 py-4">{row.turno}</td>
-                    <td className="rounded-r-2xl px-4 py-4">
+                    <td className="px-4 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          row.estado === 'PENDIENTE'
+                            ? 'bg-amber-100 text-amber-700'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}
+                      >
                         {row.estado}
                       </span>
                     </td>
