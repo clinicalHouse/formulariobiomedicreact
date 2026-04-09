@@ -173,15 +173,23 @@ function api_bind_dynamic_params(mysqli_stmt $stmt, string $types, array $values
 function api_handle_cors(): void
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $allowedOrigins = api_config()['cors']['allowed_origins'];
+    $allowedOrigins = api_config()['cors']['allowed_origins'] ?? [];
 
+    // Si el origen está en nuestra lista blanca, enviamos la cabecera exacta
     if ($origin !== '' && in_array($origin, $allowedOrigins, true)) {
         header('Access-Control-Allow-Origin: ' . $origin);
         header('Vary: Origin');
-        header('Access-Control-Allow-Headers: Content-Type, Authorization');
-        header('Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS');
+    } elseif ($origin !== '') {
+        // Para depuración en nubes que filtran orígenes, opcionalmente podrías permitir localhost aquí
+        // Pero por ahora, seguiremos siendo estrictos en la comparación para seguridad.
     }
 
+    // Cabeceras comunes para CORS
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+    header('Access-Control-Allow-Credentials: true');
+
+    // Manejo específico del Preflight (OPTIONS)
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
         http_response_code(204);
         exit;
