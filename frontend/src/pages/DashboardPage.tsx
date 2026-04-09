@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, Clock3, ListFilter } from 'lucide-react';
+import { ClipboardCheck, Clock3, Eye, ListFilter } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
 import { getDashboard } from '../services/dashboardService';
 import type { DashboardRow } from '../types/dashboard';
@@ -99,6 +100,7 @@ export function DashboardPage() {
                   <th className="px-4">Sede</th>
                   <th className="px-4">Turno</th>
                   <th className="px-4">Estado</th>
+                  <th className="px-4 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -110,15 +112,17 @@ export function DashboardPage() {
                     <td className="px-4 py-4">{row.sede || 'Sin sede'}</td>
                     <td className="px-4 py-4">{row.turno}</td>
                     <td className="rounded-r-2xl px-4 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          row.estado === 'PENDIENTE'
-                            ? 'bg-amber-100 text-amber-700'
-                            : 'bg-emerald-100 text-emerald-700'
-                        }`}
-                      >
                         {row.estado}
                       </span>
+                    </td>
+                    <td className="rounded-r-2xl px-4 py-4 text-center">
+                      <Link
+                        to={`/admin/formularios/${row.id}`}
+                        className="inline-flex items-center gap-2 rounded-xl bg-tide/10 px-3 py-2 text-xs font-semibold text-tide transition-colors hover:bg-tide/20"
+                      >
+                        <Eye size={14} />
+                        <span>Ver</span>
+                      </Link>
                     </td>
                   </tr>
                 ))}

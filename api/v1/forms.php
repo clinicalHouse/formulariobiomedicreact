@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 api_handle_cors();
-$user = api_require_auth();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -62,10 +61,6 @@ if ($method === 'POST') {
     api_json([
         'ok' => true,
         'message' => 'Formulario enviado correctamente.',
-        'submitted_by' => [
-            'username' => $user['username'],
-            'rol' => $user['rol'],
-        ],
     ], 201);
 }
 

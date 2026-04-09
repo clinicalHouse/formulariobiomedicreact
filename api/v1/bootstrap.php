@@ -119,6 +119,19 @@ function api_is_dashboard_user(array $user): bool
     return api_is_system_user($user) || ($user['rol'] ?? '') === 'supervisor';
 }
 
+function api_require_system_user(): array
+{
+    $user = api_require_auth();
+    if (!api_is_system_user($user)) {
+        api_json([
+            'ok' => false,
+            'message' => 'No tienes permisos para acceder a este modulo.',
+        ], 403);
+    }
+
+    return $user;
+}
+
 function api_require_dashboard_user(): array
 {
     $user = api_require_auth();

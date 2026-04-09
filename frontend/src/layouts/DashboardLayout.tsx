@@ -1,11 +1,20 @@
-import { ClipboardList, FilePenLine, LayoutDashboard, LogOut } from 'lucide-react';
+import {
+  Building2,
+  ClipboardList,
+  FilePenLine,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Users,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
-import { isDashboardUser } from '../types/auth';
+import { isDashboardUser, isSystemUser } from '../types/auth';
 
 export function DashboardLayout() {
   const { user, logout } = useAuth();
   const canSeeDashboard = isDashboardUser(user);
+  const isAdmin = isSystemUser(user);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
@@ -46,10 +55,59 @@ export function DashboardLayout() {
           </NavLink>
 
           {canSeeDashboard ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-white/50 px-4 py-3 text-sm text-slate-400">
+            <NavLink
+              to="/reset-clave"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <KeyRound size={18} />
+              Reset clave
+            </NavLink>
+          ) : null}
+
+          {isAdmin ? (
+            <NavLink
+              to="/admin/usuarios"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <Users size={18} />
+              Usuarios
+            </NavLink>
+          ) : null}
+
+          {isAdmin ? (
+            <NavLink
+              to="/admin/areas"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <Building2 size={18} />
+              Areas
+            </NavLink>
+          ) : null}
+
+          {isAdmin ? (
+            <NavLink
+              to="/admin/formularios"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
               <ClipboardList size={18} />
-              Gestion de usuarios proximamente
-            </div>
+              Formularios
+            </NavLink>
           ) : null}
         </nav>
 
@@ -57,7 +115,7 @@ export function DashboardLayout() {
           <p className="text-xs uppercase tracking-[0.25em] text-slate-400">Sesion activa</p>
           <p className="mt-2 font-semibold text-slate-800">{user?.username}</p>
           <p className="text-sm text-slate-500">
-            {canSeeDashboard ? 'Supervisor / Sistemas' : 'Usuario operativo'}
+            {isAdmin ? 'Sistemas / Admin total' : canSeeDashboard ? 'Supervisor' : 'Usuario operativo'}
           </p>
           <button
             type="button"

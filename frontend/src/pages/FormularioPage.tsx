@@ -1,17 +1,15 @@
-import type { ReactNode } from 'react';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
-import { useAuth } from '../authContext/AuthContext';
-import { getFormularioMetadata, submitFormulario } from '../services/formularioService';
-import type { Area, Responsable, Sede } from '../types/formulario';
+import { FormEvent, useEffect, useState } from 'react';
+import { CheckCircle2, Search, Send } from 'lucide-react';
+import { getFormularioOptions, searchResponsables, submitFormulario } from '../services/formularioService';
+import type { Area, ResponsableLookupItem, Sede } from '../types/formulario';
 
 export function FormularioPage() {
-  const { token, user } = useAuth();
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
-  const [responsables, setResponsables] = useState<Responsable[]>([]);
+  const [responsables, setResponsables] = useState<ResponsableLookupItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -25,17 +23,16 @@ export function FormularioPage() {
   useEffect(() => {
     let active = true;
 
-    async function loadMetadata() {
+    async function loadOptions() {
       try {
         setLoading(true);
-        const response = await getFormularioMetadata(token);
+        const response = await getFormularioOptions();
         if (!active) {
           return;
         }
 
         setSedes(response.data.sedes);
         setAreas(response.data.areas);
-        setResponsables(response.data.usuarios);
         setError(null);
       } catch (requestError) {
         if (active) {
@@ -50,22 +47,45 @@ export function FormularioPage() {
       }
     }
 
-    void loadMetadata();
+    void loadOptions();
+
     return () => {
       active = false;
     };
-  }, [token]);
+  }, []);
 
-  const filteredResponsables = useMemo(() => {
-    const query = responsableQuery.trim().toLowerCase();
-    if (!query) {
-      return responsables.slice(0, 12);
+  useEffect(() => {
+    let active = true;
+
+    async function lookupResponsables() {
+      if (responsableQuery.trim().length < 2) {
+        setResponsables([]);
+        return;
+      }
+
+      try {
+        setSearching(true);
+        const response = await searchResponsables(responsableQuery);
+        if (active) {
+          setResponsables(response.data.items);
+        }
+      } catch {
+        if (active) {
+          setResponsables([]);
+        }
+      } finally {
+        if (active) {
+          setSearching(false);
+        }
+      }
     }
 
-    return responsables
-      .filter((responsable) => responsable.username.toLowerCase().includes(query))
-      .slice(0, 12);
-  }, [responsableQuery, responsables]);
+    void lookupResponsables();
+
+    return () => {
+      active = false;
+    };
+  }, [responsableQuery]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +94,7 @@ export function FormularioPage() {
     setSuccess(null);
 
     try {
-      const response = await submitFormulario(token, {
+      const response = await submitFormulario({
         fecha,
         responsable: Number(responsableId),
         sede_id: Number(sedeId),
@@ -83,9 +103,9 @@ export function FormularioPage() {
       });
 
       setSuccess(response.message);
-      setSelectedAreas([]);
       setResponsableId('');
       setResponsableQuery('');
+      setSelectedAreas([]);
       setTurno('AM');
     } catch (requestError) {
       setError(
@@ -103,26 +123,24 @@ export function FormularioPage() {
   }
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-[28px] bg-white/85 p-6 shadow-panel sm:p-8">
-        <p className="text-sm uppercase tracking-[0.35em] text-tide">Operacion diaria</p>
-        <h2 className="mt-3 font-display text-4xl text-ink">Formulario de limpieza y desinfeccion</h2>
+    <section className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="rounded-[28px] bg-white/90 p-6 shadow-panel sm:p-8">
+        <p className="text-sm uppercase tracking-[0.35em] text-tide">Formulario publico</p>
+        <h1 className="mt-3 font-display text-4xl text-ink">Limpieza y desinfeccion</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-          Flujo para el personal operativo. Registra sede, responsable, areas y turno sobre la misma
-          estructura que hoy alimenta el seguimiento administrativo.
+          Este flujo ya no requiere login como el formulario actual. La API publica solo expone sedes,
+          areas y una busqueda limitada de responsables, sin tokens ni datos sensibles.
         </p>
-        <div className="mt-5 inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-          Usuario activo: <span className="ml-2 font-semibold text-slate-800">{user?.username}</span>
-        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-[28px] bg-white/85 p-6 shadow-panel sm:p-8">
-        {loading ? <Notice tone="neutral" message="Cargando sedes, areas y responsables..." /> : null}
-        {error ? <Notice tone="error" message={error} /> : null}
-        {success ? <Notice tone="success" message={success} /> : null}
+      <form onSubmit={handleSubmit} className="rounded-[28px] bg-white/90 p-6 shadow-panel sm:p-8">
+        {loading ? <PublicNotice tone="neutral" message="Cargando opciones del formulario..." /> : null}
+        {error ? <PublicNotice tone="error" message={error} /> : null}
+        {success ? <PublicNotice tone="success" message={success} /> : null}
 
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Sede">
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">Sede</span>
             <select
               value={sedeId}
               onChange={(event) => setSedeId(event.target.value)}
@@ -136,9 +154,10 @@ export function FormularioPage() {
                 </option>
               ))}
             </select>
-          </Field>
+          </label>
 
-          <Field label="Fecha">
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">Fecha</span>
             <input
               type="date"
               value={fecha}
@@ -146,29 +165,41 @@ export function FormularioPage() {
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-tide"
               required
             />
-          </Field>
+          </label>
         </div>
 
         <div className="mt-5">
-          <Field label="Responsable">
-            <input
-              value={responsableQuery}
-              onChange={(event) => {
-                setResponsableQuery(event.target.value);
-                setResponsableId('');
-              }}
-              placeholder="Escribe el nombre del responsable"
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-tide"
-              required
-            />
-            <div className="mt-3 grid gap-2 rounded-2xl bg-slate-50 p-3">
-              {filteredResponsables.map((responsable) => (
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">Buscar responsable</span>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-4 top-3.5 text-slate-400" size={18} />
+              <input
+                value={responsableQuery}
+                onChange={(event) => {
+                  setResponsableQuery(event.target.value);
+                  setResponsableId('');
+                }}
+                placeholder="Escribe al menos 2 letras"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 outline-none focus:border-tide"
+                required
+              />
+            </div>
+          </label>
+
+          <div className="mt-3 grid gap-2 rounded-2xl bg-slate-50 p-3">
+            {searching ? (
+              <div className="rounded-2xl bg-white px-4 py-3 text-sm text-slate-500">Buscando responsables...</div>
+            ) : null}
+
+            {!searching &&
+              responsables.map((responsable) => (
                 <button
                   key={responsable.id}
                   type="button"
                   onClick={() => {
                     setResponsableId(String(responsable.id));
                     setResponsableQuery(responsable.username);
+                    setResponsables([]);
                   }}
                   className={`rounded-2xl px-4 py-3 text-left text-sm transition ${
                     responsableId === String(responsable.id)
@@ -176,18 +207,10 @@ export function FormularioPage() {
                       : 'bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="block font-medium">{responsable.username}</span>
-                  <span
-                    className={`text-xs ${
-                      responsableId === String(responsable.id) ? 'text-white/80' : 'text-slate-400'
-                    }`}
-                  >
-                    {responsable.area || 'Sin area'}
-                  </span>
+                  {responsable.username}
                 </button>
               ))}
-            </div>
-          </Field>
+          </div>
         </div>
 
         <div className="mt-5">
@@ -244,16 +267,7 @@ export function FormularioPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-medium text-slate-700">{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function Notice({
+function PublicNotice({
   tone,
   message,
 }: {

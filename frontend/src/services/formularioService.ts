@@ -1,18 +1,24 @@
 import { apiRequest } from '../api/apiClient';
 import type {
-  FormMetadataResponse,
+  FormOptionsResponse,
+  ResponsableLookupResponse,
   SubmitFormPayload,
   SubmitFormResponse,
 } from '../types/formulario';
 
-export function getFormularioMetadata(token: string | null) {
-  return apiRequest<FormMetadataResponse>('/forms/meta', { token });
+export function getFormularioOptions() {
+  return apiRequest<FormOptionsResponse>('/public/forms/options');
 }
 
-export function submitFormulario(token: string | null, payload: SubmitFormPayload) {
+export function searchResponsables(query: string) {
+  return apiRequest<ResponsableLookupResponse>(
+    `/public/forms/responsables?query=${encodeURIComponent(query)}`,
+  );
+}
+
+export function submitFormulario(payload: SubmitFormPayload) {
   return apiRequest<SubmitFormResponse>('/forms', {
     method: 'POST',
-    token,
     body: payload,
   });
 }

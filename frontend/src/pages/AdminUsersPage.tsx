@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react';
+import { Edit, UserPlus, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../authContext/AuthContext';
+import { getAdminUsers } from '../services/adminService';
+import type { AdminUserItem } from '../types/admin';
+
+export function AdminUsersPage() {
+  const { token } = useAuth();
+  const [items, setItems] = useState<AdminUserItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUsers() {
+      try {
+        setLoading(true);
+        const response = await getAdminUsers(token);
+        if (!active) {
+          return;
+        }
+
+        setItems(response.data.items);
+        setError(null);
+      } catch (requestError) {
+        if (active) {
+          setError(
+            requestError instanceof Error ? requestError.message : 'No se pudo cargar el modulo de usuarios.',
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadUsers();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  return (
+    <section className="space-y-6">
+      <div className="rounded-[28px] bg-white/85 p-6 shadow-panel sm:p-8">
+        <div className="inline-flex rounded-full bg-tide/10 p-3 text-tide">
+          <Users size={22} />
+        </div>
+        <p className="mt-5 text-sm uppercase tracking-[0.35em] text-tide">Admin sistemas</p>
+        <h2 className="mt-3 font-display text-4xl text-ink">Gestion de usuarios</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+          Vista global de usuarios, roles y areas, equivalente al modulo exclusivo de sistemas en el legacy.
+        </p>
+        <div className="mt-6">
+          <Link
+            to="/admin/usuarios/nuevo"
+            className="inline-flex items-center gap-2 rounded-2xl bg-tide px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink shadow-lg shadow-tide/20"
+          >
+            <UserPlus size={18} />
+            <span>Crear Nuevo Usuario</span>
+          </Link>
+        </div>
+      </div>
+
+      <div className="rounded-[28px] bg-white/85 p-6 shadow-panel">
+        {loading ? <AdminNotice tone="neutral" message="Cargando usuarios..." /> : null}
+        {error ? <AdminNotice tone="error" message={error} /> : null}
+
+        {!loading && !error ? (
+          <div className="overflow-x-auto">
+            <table className="min-w-full border-separate border-spacing-y-3">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-[0.2em] text-slate-400">
+                  <th className="px-4">ID</th>
+                  <th className="px-4">Usuario</th>
+                  <th className="px-4">Rol</th>
+                  <th className="px-4">Areas</th>
+                  <th className="px-4 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.id} className="bg-slate-50 text-sm text-slate-700">
+                    <td className="rounded-l-2xl px-4 py-4">{item.id}</td>
+                    <td className="px-4 py-4 font-medium text-slate-900">{item.username}</td>
+                    <td className="px-4 py-4">{item.rol}</td>
+                    <td className="px-4 py-4">{item.area || 'Sin areas'}</td>
+                    <td className="rounded-r-2xl px-4 py-4 text-center">
+                      <Link
+                        to={`/admin/usuarios/editar/${item.id}`}
+                        className="inline-flex items-center gap-2 rounded-xl bg-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-300"
+                      >
+                        <Edit size={14} />
+                        <span>Editar</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {items.length === 0 ? <AdminNotice tone="neutral" message="No hay usuarios para mostrar." /> : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function AdminNotice({ tone, message }: { tone: 'neutral' | 'error'; message: string }) {
+  const classes =
+    tone === 'error'
+      ? 'border-rose-200 bg-rose-50 text-rose-700'
+      : 'border-slate-200 bg-slate-50 text-slate-600';
+
+  return <div className={`rounded-2xl border px-4 py-4 text-sm ${classes}`}>{message}</div>;
+}

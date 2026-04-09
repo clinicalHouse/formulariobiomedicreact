@@ -8,18 +8,23 @@ export type Area = {
   nombre_area: string;
 };
 
-export type Responsable = {
+export type ResponsableLookupItem = {
   id: number;
   username: string;
-  area: string | null;
 };
 
-export type FormMetadataResponse = {
+export type FormOptionsResponse = {
   ok: true;
   data: {
     sedes: Sede[];
     areas: Area[];
-    usuarios: Responsable[];
+  };
+};
+
+export type ResponsableLookupResponse = {
+  ok: true;
+  data: {
+    items: ResponsableLookupItem[];
   };
 };
 
@@ -34,8 +39,4 @@ export type SubmitFormPayload = {
 export type SubmitFormResponse = {
   ok: true;
   message: string;
-  submitted_by: {
-    username: string;
-    rol: string;
-  };
 };

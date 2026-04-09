@@ -5,5 +5,9 @@ import { isDashboardUser } from '../types/auth';
 export function HomeRedirect() {
   const { user } = useAuth();
 
+  if (!user) {
+    return <Navigate to="/formulario" replace />;
+  }
+
   return <Navigate to={isDashboardUser(user) ? '/dashboard' : '/formulario'} replace />;
 }

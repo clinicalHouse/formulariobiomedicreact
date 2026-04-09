@@ -11,10 +11,18 @@ export type LoginResponse = {
   user: AuthUser;
 };
 
+export function isSystemUser(user: AuthUser | null) {
+  if (!user) {
+    return false;
+  }
+
+  return user.username.toLowerCase() === 'sistemas';
+}
+
 export function isDashboardUser(user: AuthUser | null) {
   if (!user) {
     return false;
   }
 
-  return user.rol === 'supervisor' || user.username.toLowerCase() === 'sistemas';
+  return isSystemUser(user) || user.rol === 'supervisor';
 }
