@@ -18,8 +18,8 @@ if ($method === 'POST') {
     $turno = trim((string) ($body['aseo_rutinario'] ?? 'AM'));
     $areas = is_array($body['areas'] ?? null) ? $body['areas'] : [];
 
-    if ($fecha > $today) {
-        api_json(['ok' => false, 'message' => 'No se permite reportar fechas futuras.'], 422);
+    if ($fecha !== $today) {
+        api_json(['ok' => false, 'message' => 'Solo se permite reportar la fecha actual (' . $today . ').'], 422);
     }
 
     if ($responsable <= 0) {
