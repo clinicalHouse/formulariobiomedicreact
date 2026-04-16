@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../authContext/AuthContext';
 import { isDashboardUser } from '../types/auth';
+import logoCH from '../assets/images/logoCH.webp';
 
 export function LoginPage() {
   const { token, user, login } = useAuth();
@@ -23,7 +24,7 @@ export function LoginPage() {
     try {
       await login(username, password);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'No se pudo iniciar sesion.');
+      setError(submitError instanceof Error ? submitError.message : 'No se pudo iniciar sesión.');
     } finally {
       setLoading(false);
     }
@@ -31,18 +32,18 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-[32px] bg-white/85 shadow-panel backdrop-blur lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[32px] bg-white/90 shadow-panel backdrop-blur lg:grid-cols-[1.1fr_0.9fr]">
         <section className="hidden bg-ink p-10 text-white lg:block">
           <div className="flex h-full flex-col justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-teal-200">Migracion controlada</p>
+              <p className="text-sm uppercase tracking-[0.35em] text-blue-400">Migración controlada</p>
               <h1 className="mt-4 font-display text-5xl leading-tight">
-                Dashboard unificado para supervisores y formulario agil para el equipo operativo.
+                Dashboard unificado para supervisores y formulario ágil para el equipo operativo.
               </h1>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
-              <p className="text-sm text-slate-200">
-                El acceso decide automaticamente si el usuario entra al dashboard administrativo o al
+              <p className="text-sm text-slate-300">
+                El acceso decide automáticamente si el usuario entra al dashboard administrativo o al
                 formulario operativo.
               </p>
             </div>
@@ -51,7 +52,13 @@ export function LoginPage() {
 
         <section className="p-6 sm:p-10">
           <div className="mx-auto max-w-md">
-            <div className="inline-flex rounded-full bg-tide/10 p-3 text-tide">
+            <div className="mb-8 flex justify-center lg:justify-start">
+              <div className="h-16 rounded-2xl bg-white p-3 shadow-sm border border-slate-100">
+                <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
+              </div>
+            </div>
+
+            <div className="inline-flex rounded-full bg-blue-50 p-3 text-blue-600">
               <ShieldCheck size={28} />
             </div>
             <h2 className="mt-6 font-display text-3xl text-ink">Ingresar</h2>
@@ -65,19 +72,19 @@ export function LoginPage() {
                 <input
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-tide"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white"
                   placeholder="usuario"
                   required
                 />
               </label>
 
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-slate-700">Contrasena</span>
+                <span className="mb-2 block text-sm font-medium text-slate-700">Contraseña</span>
                 <input
                   type="password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-tide"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white"
                   placeholder="••••••••"
                   required
                 />
@@ -92,9 +99,9 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-ink px-5 py-3 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
+                className="w-full rounded-2xl bg-blue-600 px-5 py-4 font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 hover:scale-[1.01] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {loading ? 'Validando...' : 'Entrar'}
+                {loading ? 'Validando...' : 'Entrar al Sistema'}
               </button>
             </form>
           </div>

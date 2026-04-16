@@ -4,7 +4,7 @@ import { ArrowLeft, Save, User, Shield, Map, Key, UserPlus } from 'lucide-react'
 import { useAuth } from '../authContext/AuthContext';
 import { getAdminUserDetail, createAdminUser, updateAdminUser } from '../services/adminService';
 import { getAdminAreas } from '../services/adminService';
-import type { AdminUserItem, AdminAreaItem } from '../types/admin';
+import type { AdminUserItem, AreaItem } from '../types/admin';
 
 export function AdminUserFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -16,7 +16,7 @@ export function AdminUserFormPage() {
   const [password, setPassword] = useState('');
   const [rol, setRol] = useState('operativo');
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
-  const [allAreas, setAllAreas] = useState<AdminAreaItem[]>([]);
+  const [allAreas, setAllAreas] = useState<AreaItem[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

@@ -61,7 +61,7 @@ export function DashboardPage() {
           </div>
           <div className="hidden flex-col sm:flex">
             <span className="text-xs font-bold text-slate-900">{user?.username}</span>
-            <span className="text-[10px] lowercase text-slate-500">{user?.role}</span>
+            <span className="text-[10px] lowercase text-slate-500">{user?.rol}</span>
           </div>
         </div>
       </div>
