@@ -56,7 +56,7 @@ export function InventarioPage() {
           </div>
 
           <div className="rounded-3xl bg-ink px-5 py-4 text-white">
-            <p className="text-xs uppercase tracking-[0.25em] text-teal-200">Registros visibles</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-blue-300">Registros visibles</p>
             <p className="mt-2 text-3xl font-semibold">{items.length}</p>
           </div>
         </div>

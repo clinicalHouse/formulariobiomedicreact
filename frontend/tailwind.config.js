@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         ink: '#0f172a',
-        tide: '#0f766e',
+        tide: '#0057b4',
         mist: '#f1f5f9',
         coral: '#fb7185',
         sand: '#f8fafc',

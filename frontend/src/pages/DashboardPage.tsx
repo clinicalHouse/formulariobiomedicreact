@@ -56,7 +56,7 @@ export function DashboardPage() {
           <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2 shadow-sm">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white uppercase">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0057b4] text-[10px] font-bold text-white uppercase">
             {user?.username.slice(0, 2)}
           </div>
           <div className="hidden flex-col sm:flex">
@@ -66,11 +66,11 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="rounded-[32px] bg-gradient-to-br from-teal-600 to-teal-800 p-8 text-white shadow-2xl sm:p-10">
+      <div className="rounded-[32px] bg-gradient-to-br from-[#0057b4] to-[#003d7e] p-8 text-white shadow-2xl sm:p-10">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-white">Dashboard Central</h2>
-            <p className="max-w-md text-teal-100/80">
+            <p className="max-w-md text-blue-100/80">
               Control y auditoría de limpieza biomédica en tiempo real.
             </p>
           </div>
@@ -140,7 +140,7 @@ export function DashboardPage() {
                     <td className="rounded-r-2xl px-4 py-4 text-center">
                       <Link
                         to={`/admin/formularios/${row.id}`}
-                        className="inline-flex items-center gap-2 rounded-xl bg-tide/10 px-3 py-2 text-xs font-semibold text-tide transition-colors hover:bg-tide/20"
+                        className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-[#0057b4] transition-colors hover:bg-blue-100"
                       >
                         <Eye size={14} />
                         <span>Ver</span>

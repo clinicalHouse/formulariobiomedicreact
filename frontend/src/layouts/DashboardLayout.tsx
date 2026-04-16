@@ -20,7 +20,7 @@ export function DashboardLayout() {
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
       <aside className="border-b border-slate-200 bg-white/75 px-6 py-8 backdrop-blur lg:border-b-0 lg:border-r">
         <div className="rounded-3xl bg-ink p-6 text-white shadow-panel">
-          <p className="text-sm uppercase tracking-[0.3em] text-teal-200">Clinical House</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-blue-300">Clinical House</p>
           <h1 className="mt-3 font-display text-3xl">Plataforma Biomedica</h1>
           <p className="mt-3 text-sm text-slate-200">
             Migracion incremental del formulario operativo y del dashboard administrativo.
@@ -33,7 +33,7 @@ export function DashboardLayout() {
               to="/dashboard"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
                 }`
               }
             >
@@ -46,7 +46,7 @@ export function DashboardLayout() {
             to="/formulario"
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
               }`
             }
           >
@@ -59,7 +59,7 @@ export function DashboardLayout() {
               to="/reset-clave"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
                 }`
               }
             >
@@ -73,7 +73,7 @@ export function DashboardLayout() {
               to="/admin/usuarios"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
                 }`
               }
             >
@@ -87,7 +87,7 @@ export function DashboardLayout() {
               to="/admin/areas"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
                 }`
               }
             >
@@ -101,7 +101,7 @@ export function DashboardLayout() {
               to="/admin/formularios"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
-                  isActive ? 'bg-tide text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
                 }`
               }
             >

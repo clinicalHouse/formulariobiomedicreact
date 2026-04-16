@@ -160,7 +160,7 @@ export function FormularioPage() {
   if (success) {
     return (
       <section className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center p-6 text-center">
-        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-100 text-teal-600">
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-[#0057b4]">
           <CheckCircle2 size={48} />
         </div>
         <h2 className="mb-2 text-3xl font-bold text-slate-900">¡Reporte Enviado!</h2>
@@ -169,7 +169,7 @@ export function FormularioPage() {
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="w-full rounded-2xl bg-teal-600 px-6 py-4 font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full rounded-2xl bg-[#0057b4] px-6 py-4 font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
           Nuevo Reporte
         </button>
@@ -184,7 +184,7 @@ export function FormularioPage() {
           <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
         </div>
         <h1 className="mb-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          Control de <span className="text-teal-600">Limpieza</span>
+          Control de <span className="text-[#0057b4]">Limpieza</span>
         </h1>
         <p className="max-w-md text-lg text-slate-600">
           Registro diario de aseo y desinfección de áreas biomédicas.
@@ -272,7 +272,7 @@ export function FormularioPage() {
                         setResponsables([]);
                         setSelectedAreas([]); // Limpiar selección previa
                       }}
-                      className="w-full px-5 py-4 text-left text-sm font-medium text-slate-700 hover:bg-tide/5 hover:text-tide transition-colors"
+                      className="w-full px-5 py-4 text-left text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-[#0057b4] transition-colors"
                     >
                       {responsable.username}
                       <span className="ml-2 text-xs font-normal text-slate-400">Verificado</span>
@@ -346,13 +346,13 @@ export function FormularioPage() {
                       onClick={() => toggleArea(area.id)}
                       className={`flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all ${
                         selected 
-                        ? 'border-tide bg-tide/5 text-tide ring-4 ring-tide/5' 
+                        ? 'border-[#0057b4] bg-blue-50 text-[#0057b4] ring-4 ring-blue-50' 
                         : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
                       }`}
                     >
                       <span className="text-sm font-bold truncate">{area.nombre_area}</span>
                       <div className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all ${
-                        selected ? 'bg-tide border-tide text-white shadow-sm' : 'border-slate-200 bg-white'
+                        selected ? 'bg-[#0057b4] border-[#0057b4] text-white shadow-sm' : 'border-slate-200 bg-white'
                       }`}>
                         {selected ? <CheckCircle2 size={14} /> : null}
                       </div>
@@ -367,11 +367,11 @@ export function FormularioPage() {
                 </div>
               )
             ) : (
-              <div className="col-span-full py-12 px-6 text-center bg-teal-50/50 rounded-3xl border-2 border-dashed border-teal-100/50 flex flex-col items-center gap-3">
-                <div className="h-10 w-10 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center">
+              <div className="col-span-full py-12 px-6 text-center bg-blue-50/50 rounded-3xl border-2 border-dashed border-blue-100/50 flex flex-col items-center gap-3">
+                <div className="h-10 w-10 bg-blue-100 text-[#0057b4] rounded-full flex items-center justify-center">
                   <Search size={20} />
                 </div>
-                <p className="text-sm font-medium text-teal-700/80">
+                <p className="text-sm font-medium text-blue-700/80">
                   Por favor, selecciona primero al Responsable de la limpieza para ver las áreas asignadas.
                 </p>
               </div>
