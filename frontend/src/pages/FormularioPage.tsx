@@ -225,10 +225,9 @@ export function FormularioPage() {
             <input
               type="date"
               value={fecha}
-              min={new Date().toISOString().slice(0, 10)}
-              max={new Date().toISOString().slice(0, 10)}
-              onChange={(event) => setFecha(event.target.value)}
-              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all"
+              readOnly
+              disabled
+              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-100 px-5 text-sm font-medium text-slate-400 outline-none cursor-not-allowed transition-all"
               required
             />
           </label>
