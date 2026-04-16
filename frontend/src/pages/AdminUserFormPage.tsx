@@ -2,6 +2,7 @@ import { useEffect, useState, FormEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, User, Shield, Map, Key, UserPlus } from 'lucide-react';
 import { useAuth } from '../authContext/AuthContext';
+import { isSystemUser } from '../types/auth';
 import { getAdminUserDetail, createAdminUser, updateAdminUser } from '../services/adminService';
 import { getAdminAreas } from '../services/adminService';
 import type { AdminUserItem, AreaItem } from '../types/admin';
