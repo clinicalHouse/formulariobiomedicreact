@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
-import { isDashboardUser } from '../types/auth';
+import { isDashboardUser, isSystemUser } from '../types/auth';
 
 export function HomeRedirect() {
   const { user } = useAuth();

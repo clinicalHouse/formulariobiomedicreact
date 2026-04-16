@@ -14,7 +14,7 @@ export function getImageUrl(path: string | null | undefined): string {
 }
 
 export type ApiRequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   token?: string | null;
 };
