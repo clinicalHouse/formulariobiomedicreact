@@ -36,9 +36,17 @@ export function AdminFormDetailPage() {
         if (!active) return;
         
         setForm(formRes.data);
-        setSignatures(sigRes.data.items);
+        const sigList = sigRes.data.items || [];
+        setSignatures(sigList);
         setObservaciones(formRes.data.supervisor_observaciones || '');
-        setSelectedSignature(formRes.data.supervisor_firma || '');
+        
+        // Auto-seleccionar firma si no hay una ya guardada en el form
+        if (!formRes.data.supervisor_firma && sigList.length > 0) {
+          setSelectedSignature(sigList[0].ruta_firma);
+        } else {
+          setSelectedSignature(formRes.data.supervisor_firma || '');
+        }
+        
         setError(null);
       } catch (requestError) {
         if (active) {
