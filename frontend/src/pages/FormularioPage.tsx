@@ -17,6 +17,7 @@ export function FormularioPage() {
   const [sedeId, setSedeId] = useState('');
   const [fecha, setFecha] = useState(() => new Date().toISOString().slice(0, 10));
   const [responsableId, setResponsableId] = useState('');
+  const [responsableAllowedAreas, setResponsableAllowedAreas] = useState('');
   const [turno, setTurno] = useState<'AM' | 'PM'>('AM');
   const [selectedAreas, setSelectedAreas] = useState<number[]>([]);
   const [responsableQuery, setResponsableQuery] = useState('');
@@ -105,6 +106,7 @@ export function FormularioPage() {
 
       setSuccess(response.message);
       setResponsableId('');
+      setResponsableAllowedAreas('');
       setResponsableQuery('');
       setSelectedAreas([]);
       setTurno('AM');
@@ -125,19 +127,32 @@ export function FormularioPage() {
 
   const [areaQuery, setAreaQuery] = useState('');
 
-  const filteredAreas = areas.filter(a => 
-    a.nombre_area.toLowerCase().includes(areaQuery.toLowerCase())
+  // Filtrado de áreas basado en el responsable seleccionado
+  const allowedNames = responsableAllowedAreas
+    ? responsableAllowedAreas.split(',').map((s) => s.trim().toLowerCase())
+    : [];
+
+  const visibleAreas = areas.filter((a) => {
+    // Si no hay responsable seleccionado, no mostramos áreas
+    if (!responsableId) return false;
+    // Si el usuario tiene "*" o está vacío (según lógica vieja), a veces permitían todo,
+    // pero el usuario dijo "SOLO las asignadas".
+    return allowedNames.includes(a.nombre_area.toLowerCase());
+  });
+
+  const filteredAreas = visibleAreas.filter((a) =>
+    a.nombre_area.toLowerCase().includes(areaQuery.toLowerCase()),
   );
 
-  const allFilteredSelected = filteredAreas.length > 0 && 
-    filteredAreas.every(a => selectedAreas.includes(a.id));
+  const allFilteredSelected =
+    filteredAreas.length > 0 && filteredAreas.every((a) => selectedAreas.includes(a.id));
 
   function toggleAllFiltered() {
     if (allFilteredSelected) {
-      const filteredIds = filteredAreas.map(a => a.id);
-      setSelectedAreas(current => current.filter(id => !filteredIds.includes(id)));
+      const filteredIds = filteredAreas.map((a) => a.id);
+      setSelectedAreas((current) => current.filter((id) => !filteredIds.includes(id)));
     } else {
-      const newIds = [...new Set([...selectedAreas, ...filteredAreas.map(a => a.id)])];
+      const newIds = [...new Set([...selectedAreas, ...filteredAreas.map((a) => a.id)])];
       setSelectedAreas(newIds);
     }
   }
@@ -230,6 +245,7 @@ export function FormularioPage() {
                 onChange={(event) => {
                   setResponsableQuery(event.target.value);
                   setResponsableId('');
+                  setResponsableAllowedAreas('');
                 }}
                 placeholder="Busca por tu nombre o usuario..."
                 className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 pl-14 pr-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all"
@@ -252,7 +268,9 @@ export function FormularioPage() {
                       onClick={() => {
                         setResponsableId(String(responsable.id));
                         setResponsableQuery(responsable.username);
+                        setResponsableAllowedAreas(responsable.area); // Vital: guardamos las áreas permitidas
                         setResponsables([]);
+                        setSelectedAreas([]); // Limpiar selección previa
                       }}
                       className="w-full px-5 py-4 text-left text-sm font-medium text-slate-700 hover:bg-tide/5 hover:text-tide transition-colors"
                     >
@@ -316,33 +334,46 @@ export function FormularioPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {filteredAreas.length > 0 ? (
-              filteredAreas.map((area) => {
-                const selected = selectedAreas.includes(area.id);
+            {responsableId ? (
+              filteredAreas.length > 0 ? (
+                filteredAreas.map((area) => {
+                  const selected = selectedAreas.includes(area.id);
 
-                return (
-                  <button
-                    key={area.id}
-                    type="button"
-                    onClick={() => toggleArea(area.id)}
-                    className={`flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all ${
-                      selected 
-                      ? 'border-tide bg-tide/5 text-tide ring-4 ring-tide/5' 
-                      : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
-                    }`}
-                  >
-                    <span className="text-sm font-bold truncate">{area.nombre_area}</span>
-                    <div className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all ${
-                      selected ? 'bg-tide border-tide text-white shadow-sm' : 'border-slate-200 bg-white'
-                    }`}>
-                      {selected ? <CheckCircle2 size={14} /> : null}
-                    </div>
-                  </button>
-                );
-              })
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      onClick={() => toggleArea(area.id)}
+                      className={`flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all ${
+                        selected 
+                        ? 'border-tide bg-tide/5 text-tide ring-4 ring-tide/5' 
+                        : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
+                      }`}
+                    >
+                      <span className="text-sm font-bold truncate">{area.nombre_area}</span>
+                      <div className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all ${
+                        selected ? 'bg-tide border-tide text-white shadow-sm' : 'border-slate-200 bg-white'
+                      }`}>
+                        {selected ? <CheckCircle2 size={14} /> : null}
+                      </div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="col-span-full py-10 text-center text-sm text-slate-400 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-100">
+                  {areaQuery 
+                    ? `No se encontraron áreas con "${areaQuery}"`
+                    : "No tienes áreas asignadas en el sistema."}
+                </div>
+              )
             ) : (
-              <div className="col-span-full py-10 text-center text-sm text-slate-400 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-100">
-                No se encontraron áreas con "{areaQuery}"
+              <div className="col-span-full py-12 px-6 text-center bg-teal-50/50 rounded-3xl border-2 border-dashed border-teal-100/50 flex flex-col items-center gap-3">
+                <div className="h-10 w-10 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center">
+                  <Search size={20} />
+                </div>
+                <p className="text-sm font-medium text-teal-700/80">
+                  Por favor, selecciona primero al Responsable de la limpieza para ver las áreas asignadas.
+                </p>
               </div>
             )}
           </div>

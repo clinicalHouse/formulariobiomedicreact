@@ -15,7 +15,7 @@ if ($query === '') {
 }
 
 $queryLike = '%' . $query . '%';
-$stmt = $conn->prepare("SELECT id, username FROM usuarios WHERE rol = 'usuario' AND username LIKE ? ORDER BY username LIMIT 12");
+$stmt = $conn->prepare("SELECT id, username, area FROM usuarios WHERE rol = 'usuario' AND username LIKE ? ORDER BY username LIMIT 12");
 $stmt->bind_param('s', $queryLike);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -25,6 +25,7 @@ while ($row = $result->fetch_assoc()) {
     $items[] = [
         'id' => (int) $row['id'],
         'username' => $row['username'],
+        'area' => $row['area'] ?? '',
     ];
 }
 $stmt->close();

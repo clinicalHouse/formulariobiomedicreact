@@ -11,6 +11,7 @@ export type Area = {
 export type ResponsableLookupItem = {
   id: number;
   username: string;
+  area: string;
 };
 
 export type FormOptionsResponse = {
