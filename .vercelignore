@@ -1,7 +1,8 @@
-api/
-bootstrap/
-bd/
-old_app/
+/api/
+/bootstrap/
+/bd/
+/old_app/
+/bd
 .git/
 .env
 conexion.php

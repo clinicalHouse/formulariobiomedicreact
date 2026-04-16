@@ -39,7 +39,7 @@ export function AdminUserFormPage() {
           setRol(userRes.data.rol);
           // Assuming area is comma-separated string
           const areasStr = userRes.data.area || '';
-          setSelectedAreas(areasStr.split(',').map(a => a.trim()).filter(Boolean));
+          setSelectedAreas(areasStr.split(',').map((a: string) => a.trim()).filter(Boolean));
         }
         setError(null);
       } catch (requestError) {
