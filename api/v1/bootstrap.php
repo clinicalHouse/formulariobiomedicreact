@@ -185,6 +185,18 @@ function api_require_dashboard_user(): array
     return $user;
 }
 
+function api_require_exclusive_sistemas(): array
+{
+    $user = api_require_auth();
+    if (strtolower((string) ($user['username'] ?? '')) !== 'sistemas') {
+        api_json([
+            'ok' => false,
+            'message' => 'Acción exclusiva para el Superadmin de Sistemas.',
+        ], 403);
+    }
+    return $user;
+}
+
 function api_area_names(array $user): array
 {
     $area = trim((string) ($user['area'] ?? ''));

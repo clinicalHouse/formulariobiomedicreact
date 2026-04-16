@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { AdminAreasPage } from '../pages/AdminAreasPage';
+import { AdminSedesPage } from '../pages/AdminSedesPage';
+import { AdminSedeFormPage } from '../pages/AdminSedeFormPage';
+import { SuperadminDashboard } from '../pages/SuperadminDashboard';
 import { AdminFormsPage } from '../pages/AdminFormsPage';
 import { AdminFormDetailPage } from '../pages/AdminFormDetailPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
@@ -29,6 +32,14 @@ export function AppRouter() {
         }
       >
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route
+          path="admin/dashboard"
+          element={
+            <SystemRoute>
+              <SuperadminDashboard />
+            </SystemRoute>
+          }
+        />
         <Route path="reset-clave" element={<ResetClavePage />} />
         <Route path="admin/formularios/:id" element={<AdminFormDetailPage />} />
         <Route
@@ -60,6 +71,30 @@ export function AppRouter() {
           element={
             <SystemRoute>
               <AdminAreasPage />
+            </SystemRoute>
+          }
+        />
+        <Route
+          path="admin/sedes"
+          element={
+            <SystemRoute>
+              <AdminSedesPage />
+            </SystemRoute>
+          }
+        />
+        <Route
+          path="admin/sedes/nuevo"
+          element={
+            <SystemRoute>
+              <AdminSedeFormPage />
+            </SystemRoute>
+          }
+        />
+        <Route
+          path="admin/sedes/editar/:id"
+          element={
+            <SystemRoute>
+              <AdminSedeFormPage />
             </SystemRoute>
           }
         />

@@ -153,19 +153,26 @@ export function AdminUserFormPage() {
                   <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
                     Rol en el Sistema
                   </label>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {['operativo', 'supervisor', 'admin'].map((role) => (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {[
+                      { id: 'operativo', label: 'Operativo', desc: 'Solo llena formularios' },
+                      { id: 'supervisor', label: 'Supervisor', desc: 'Dashboard y revisión' },
+                      { id: 'admin', label: 'Admin', desc: 'Gestión total' }
+                    ].map((role) => (
                        <button
-                        key={role}
+                        key={role.id}
                         type="button"
-                        onClick={() => setRol(role)}
-                        className={`capitalize rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-                          rol === role 
-                          ? 'bg-ink text-white' 
-                          : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        onClick={() => setRol(role.id)}
+                        className={`flex flex-col items-center justify-center p-4 rounded-2xl transition-all border-2 ${
+                          rol === role.id 
+                          ? 'bg-ink text-white border-ink shadow-lg' 
+                          : 'bg-slate-50 text-slate-600 border-transparent hover:bg-slate-100'
                         }`}
                        >
-                         {role}
+                         <span className="text-sm font-bold capitalize">{role.label}</span>
+                         <span className={`text-[10px] mt-1 ${rol === role.id ? 'text-white/70' : 'text-slate-400'}`}>
+                           {role.desc}
+                         </span>
                        </button>
                     ))}
                   </div>

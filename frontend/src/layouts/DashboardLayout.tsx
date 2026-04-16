@@ -6,6 +6,9 @@ import {
   LayoutDashboard,
   LogOut,
   Users,
+  ShieldCheck,
+  MapPin,
+  Map,
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
@@ -28,7 +31,21 @@ export function DashboardLayout() {
         </div>
 
         <nav className="mt-8 space-y-2">
-          {canSeeDashboard ? (
+          {isAdmin ? (
+            <NavLink
+              to="/admin/dashboard"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <ShieldCheck size={18} />
+              Centro de Mando
+            </NavLink>
+          ) : null}
+
+          {canSeeDashboard && !isAdmin ? (
             <NavLink
               to="/dashboard"
               className={({ isActive }) =>
@@ -84,6 +101,20 @@ export function DashboardLayout() {
 
           {isAdmin ? (
             <NavLink
+              to="/admin/sedes"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <MapPin size={18} />
+              Sedes
+            </NavLink>
+          ) : null}
+
+          {isAdmin ? (
+            <NavLink
               to="/admin/areas"
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
@@ -91,7 +122,7 @@ export function DashboardLayout() {
                 }`
               }
             >
-              <Building2 size={18} />
+              <Map size={18} />
               Areas
             </NavLink>
           ) : null}

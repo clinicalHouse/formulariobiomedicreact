@@ -92,6 +92,19 @@ if ($method === 'PUT') {
         api_json(['ok' => false, 'message' => 'ID invalido.'], 422);
     }
 
+    // PROTECCIÓN DE HIERRO: Solo 'sistemas' puede editar a 'sistemas'
+    $targetStmt = $conn->prepare("SELECT username FROM usuarios WHERE id = ? LIMIT 1");
+    $targetStmt->bind_param('i', $id);
+    $targetStmt->execute();
+    $targetUser = $targetStmt->get_result()->fetch_assoc();
+    $targetStmt->close();
+
+    if ($targetUser && str_contains(strtolower($targetUser['username']), 'sistemas')) {
+        if (strtolower((string)($user['username'] ?? '')) !== 'sistemas') {
+            api_json(['ok' => false, 'message' => 'Seguridad: No puedes modificar esta cuenta de sistemas.'], 403);
+        }
+    }
+
     // Check for duplicate username excluding current ID
     $checkStmt = $conn->prepare('SELECT id FROM usuarios WHERE username = ? AND id != ? LIMIT 1');
     $checkStmt->bind_param('si', $username, $id);

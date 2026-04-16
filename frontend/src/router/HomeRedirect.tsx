@@ -9,5 +9,9 @@ export function HomeRedirect() {
     return <Navigate to="/formulario" replace />;
   }
 
+  if (isSystemUser(user)) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return <Navigate to={isDashboardUser(user) ? '/dashboard' : '/formulario'} replace />;
 }

@@ -36,3 +36,39 @@ export function updateAdminUser(token: string | null, id: number, data: Partial<
     body: { ...data, id },
   });
 }
+
+// SEDES
+export function getAdminSedes(token: string | null) {
+  return apiRequest<{ ok: true; data: { items: any[]; total: number } }>('/admin/sedes', { token });
+}
+
+export function getAdminSedeDetail(token: string | null, id: number) {
+  return apiRequest<{ ok: true; data: any }>(`/admin/sedes?id=${id}`, { token });
+}
+
+export function createAdminSede(token: string | null, nombre_sede: string) {
+  return apiRequest<{ ok: true; message: string }>('/admin/sedes', {
+    method: 'POST',
+    token,
+    body: { nombre_sede },
+  });
+}
+
+export function updateAdminSede(token: string | null, id: number, nombre_sede: string) {
+  return apiRequest<{ ok: true; message: string }>('/admin/sedes', {
+    method: 'PUT',
+    token,
+    body: { id, nombre_sede },
+  });
+}
+
+export function deleteAdminSede(token: string | null, id: number) {
+  return apiRequest<{ ok: true; message: string }>(`/admin/sedes?id=${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+export function getAdminStats(token: string | null) {
+  return apiRequest<{ ok: true; data: any }>('/admin_stats', { token });
+}

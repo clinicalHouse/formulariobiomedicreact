@@ -63,6 +63,19 @@ if ($method === 'PUT') {
         api_json(['ok' => false, 'message' => 'Debes seleccionar un usuario valido.'], 422);
     }
 
+    // PROTECCIÓN ESPECIAL: Solo 'sistemas' puede tocar a 'sistemas'
+    $targetStmt = $conn->prepare("SELECT username FROM usuarios WHERE id = ? LIMIT 1");
+    $targetStmt->bind_param('i', $userId);
+    $targetStmt->execute();
+    $targetUser = $targetStmt->get_result()->fetch_assoc();
+    $targetStmt->close();
+
+    if ($targetUser && strtolower($targetUser['username']) === 'sistemas') {
+        if (strtolower((string)($user['username'] ?? '')) !== 'sistemas') {
+            api_json(['ok' => false, 'message' => 'Solo el Superadmin puede modificar esta cuenta protegida.'], 403);
+        }
+    }
+
     $scopeWhere = 'id = ?';
     $scopeTypes = 'i';
     $scopeParams = [$userId];
