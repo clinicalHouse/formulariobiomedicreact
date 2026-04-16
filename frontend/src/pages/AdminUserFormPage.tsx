@@ -22,6 +22,9 @@ export function AdminUserFormPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isAdmin = isSystemUser(useAuth().user);
+  const userAreas = useAuth().user?.area?.split(',').map(a => a.trim()).filter(Boolean) || [];
+
   useEffect(() => {
     let active = true;
 
@@ -30,14 +33,20 @@ export function AdminUserFormPage() {
         setLoading(true);
         const areasRes = await getAdminAreas(token);
         if (!active) return;
-        setAllAreas(areasRes.data.items);
+        
+        let availableAreas = areasRes.data.items;
+        // Si es supervisor, filtrar áreas
+        if (!isAdmin) {
+          availableAreas = availableAreas.filter(a => userAreas.includes(a.nombre_area));
+          setRol('operativo'); // Forzar rol operativo para supervisores
+        }
+        setAllAreas(availableAreas);
 
         if (isEdit) {
           const userRes = await getAdminUserDetail(token, Number(id));
           if (!active) return;
           setUsername(userRes.data.username);
           setRol(userRes.data.rol);
-          // Assuming area is comma-separated string
           const areasStr = userRes.data.area || '';
           setSelectedAreas(areasStr.split(',').map((a: string) => a.trim()).filter(Boolean));
         }
@@ -149,34 +158,36 @@ export function AdminUserFormPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Rol en el Sistema
-                  </label>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    {[
-                      { id: 'operativo', label: 'Operativo', desc: 'Solo llena formularios' },
-                      { id: 'supervisor', label: 'Supervisor', desc: 'Dashboard y revisión' },
-                      { id: 'admin', label: 'Admin', desc: 'Gestión total' }
-                    ].map((role) => (
-                       <button
-                        key={role.id}
-                        type="button"
-                        onClick={() => setRol(role.id)}
-                        className={`flex flex-col items-center justify-center p-4 rounded-2xl transition-all border-2 ${
-                          rol === role.id 
-                          ? 'bg-ink text-white border-ink shadow-lg' 
-                          : 'bg-slate-50 text-slate-600 border-transparent hover:bg-slate-100'
-                        }`}
-                       >
-                         <span className="text-sm font-bold capitalize">{role.label}</span>
-                         <span className={`text-[10px] mt-1 ${rol === role.id ? 'text-white/70' : 'text-slate-400'}`}>
-                           {role.desc}
-                         </span>
-                       </button>
-                    ))}
+                {isAdmin && (
+                  <div>
+                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Rol en el Sistema
+                    </label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {[
+                        { id: 'operativo', label: 'Operativo', desc: 'Solo llena formularios' },
+                        { id: 'supervisor', label: 'Supervisor', desc: 'Dashboard y revisión' },
+                        { id: 'admin', label: 'Admin', desc: 'Gestión total' }
+                      ].map((role) => (
+                         <button
+                          key={role.id}
+                          type="button"
+                          onClick={() => setRol(role.id)}
+                          className={`flex flex-col items-center justify-center p-4 rounded-2xl transition-all border-2 ${
+                            rol === role.id 
+                            ? 'bg-ink text-white border-ink shadow-lg' 
+                            : 'bg-slate-50 text-slate-600 border-transparent hover:bg-slate-100'
+                          }`}
+                         >
+                           <span className="text-sm font-bold capitalize">{role.label}</span>
+                           <span className={`text-[10px] mt-1 ${rol === role.id ? 'text-white/70' : 'text-slate-400'}`}>
+                             {role.desc}
+                           </span>
+                         </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
              </div>
           </section>
 

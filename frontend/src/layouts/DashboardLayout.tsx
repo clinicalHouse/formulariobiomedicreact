@@ -85,7 +85,7 @@ export function DashboardLayout() {
             </NavLink>
           ) : null}
 
-          {isAdmin ? (
+          {canSeeDashboard ? (
             <NavLink
               to="/admin/usuarios"
               className={({ isActive }) =>

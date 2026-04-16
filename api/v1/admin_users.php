@@ -4,8 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 api_handle_cors();
-api_handle_cors();
-api_require_system_user();
+$user = api_require_dashboard_user();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -23,6 +22,23 @@ if ($method === 'GET') {
             api_json(['ok' => false, 'message' => 'Usuario no encontrado.'], 404);
         }
 
+        // Si no es sistemas, validar que el usuario pertenece a un área del supervisor
+        if (!api_is_system_user($user)) {
+            $allowedAreas = api_area_names($user);
+            $userArea = trim((string)($userItem['area'] ?? ''));
+            // Chequeo simple de área (asumiendo que los operativos solo tienen 1 área principal o coincide con alguna del supervisor)
+            $match = false;
+            foreach ($allowedAreas as $area) {
+                if (str_contains($userArea, $area)) {
+                    $match = true;
+                    break;
+                }
+            }
+            if (!$match) {
+                api_json(['ok' => false, 'message' => 'No tienes permisos para ver este usuario.'], 403);
+            }
+        }
+
         api_json([
             'ok' => true,
             'data' => [
@@ -35,7 +51,34 @@ if ($method === 'GET') {
         ]);
     }
 
-    $result = $conn->query('SELECT id, username, rol, area, created_at FROM usuarios ORDER BY id ASC');
+    $whereClauses = [];
+    $whereTypes = '';
+    $whereParams = [];
+
+    if (!api_is_system_user($user)) {
+        $allowedAreas = api_area_names($user);
+        if ($allowedAreas === []) {
+             api_json(['ok' => true, 'data' => ['items' => [], 'total' => 0]]);
+        }
+        $placeholders = implode(',', array_fill(0, count($allowedAreas), '?'));
+        $whereClauses[] = "area IN ($placeholders)";
+        $whereTypes .= str_repeat('s', count($allowedAreas));
+        array_push($whereParams, ...$allowedAreas);
+    }
+
+    $sql = 'SELECT id, username, rol, area, created_at FROM usuarios';
+    if ($whereClauses) {
+        $sql .= ' WHERE ' . implode(' AND ', $whereClauses);
+    }
+    $sql .= ' ORDER BY id ASC';
+
+    $stmt = $conn->prepare($sql);
+    if ($whereTypes !== '') {
+        api_bind_dynamic_params($stmt, $whereTypes, $whereParams);
+    }
+    $stmt->execute();
+    $result = $stmt->get_result();
+
     $rows = [];
     while ($row = $result->fetch_assoc()) {
         $rows[] = [
@@ -46,6 +89,7 @@ if ($method === 'GET') {
             'created_at' => $row['created_at'],
         ];
     }
+    $stmt->close();
     api_json(['ok' => true, 'data' => ['items' => $rows, 'total' => count($rows)]]);
 }
 
@@ -58,6 +102,15 @@ if ($method === 'POST') {
 
     if ($username === '' || $password === '') {
         api_json(['ok' => false, 'message' => 'Usuario y clave son obligatorios.'], 422);
+    }
+
+    // Si el creador es supervisor, forzar rol operativo y validar área
+    if (!api_is_system_user($user)) {
+        $rol = 'operativo';
+        $allowedAreas = api_area_names($user);
+        if (!in_array($area, $allowedAreas, true)) {
+            api_json(['ok' => false, 'message' => 'Solo puedes crear usuarios para tus áreas asignadas.'], 403);
+        }
     }
 
     // Check for duplicate username
