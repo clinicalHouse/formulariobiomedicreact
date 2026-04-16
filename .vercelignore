@@ -1,0 +1,8 @@
+api/
+bootstrap/
+bd/
+old_app/
+.git/
+.env
+conexion.php
+*.md
