@@ -1,7 +1,35 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/conexion.php';
+require_once dirname(__DIR__, 2) . '/bootstrap/app_config.php';
+
+$config = app_config();
+
+// Configuración de errores para API
+error_reporting(E_ALL);
+ini_set('display_errors', $config['app_debug'] ? '1' : '0');
+
+// Conexión independiente para la API
+try {
+    $conn = new mysqli(
+        $config['db']['host'],
+        $config['db']['username'],
+        $config['db']['password'],
+        $config['db']['database'],
+        $config['db']['port']
+    );
+    $conn->set_charset($config['db']['charset']);
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    header('Content-Type: application/json; charset=utf-8');
+    http_response_code(500);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Error de conexión a base de datos en la API.',
+        'debug' => $config['app_debug'] ? $e->getMessage() : null
+    ]);
+    exit;
+}
 
 function api_config(): array
 {
