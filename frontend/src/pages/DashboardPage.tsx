@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
 import { getDashboard } from '../services/dashboardService';
 import type { DashboardRow } from '../types/dashboard';
+import logoCH from '../assets/images/logoCH.webp';
 
 export function DashboardPage() {
   const { token, user } = useAuth();
@@ -49,16 +50,30 @@ export function DashboardPage() {
   }, [estado, token]);
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-[28px] bg-white/85 p-6 shadow-panel sm:p-8">
-        <p className="text-sm uppercase tracking-[0.35em] text-tide">Dashboard unificado</p>
-        <h2 className="mt-3 font-display text-4xl text-ink">Seguimiento de formularios</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-          Vista para supervisores y sistemas. Consolida pendientes, completados y los registros
-          enviados por el personal operativo.
-        </p>
-        <div className="mt-5 inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-          Sesion: <span className="ml-2 font-semibold text-slate-800">{user?.username}</span>
+    <section className="space-y-6 pb-20">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex h-12 items-center justify-center rounded-xl bg-white p-2 shadow-md sm:h-14">
+          <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2 shadow-sm">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white uppercase">
+            {user?.username.slice(0, 2)}
+          </div>
+          <div className="hidden flex-col sm:flex">
+            <span className="text-xs font-bold text-slate-900">{user?.username}</span>
+            <span className="text-[10px] lowercase text-slate-500">{user?.role}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-[32px] bg-gradient-to-br from-teal-600 to-teal-800 p-8 text-white shadow-2xl sm:p-10">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-white">Dashboard Central</h2>
+            <p className="max-w-md text-teal-100/80">
+              Control y auditoría de limpieza biomédica en tiempo real.
+            </p>
+          </div>
         </div>
       </div>
 

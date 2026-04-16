@@ -1,7 +1,19 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/bootstrap/app_config.php';
+$app_config_file = dirname(__DIR__, 2) . '/bootstrap/app_config.php';
+
+if (!file_exists($app_config_file)) {
+    header('Content-Type: application/json; charset=utf-8');
+    http_response_code(500);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Error: Falta la carpeta bootstrap/ en la raíz del servidor. Por favor súbela para que la API funcione.'
+    ]);
+    exit;
+}
+
+require_once $app_config_file;
 
 $config = app_config();
 

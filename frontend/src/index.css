@@ -3,12 +3,19 @@
 @tailwind utilities;
 
 :root {
-  color: #0f172a;
+  --primary-color: #0d9488; /* Teal médico institucional */
+  --primary-hover: #0f766e;
+  --secondary-color: #0369a1; /* Azul cielo profundo */
+  --accent-color: #f43f5e; /* Para estados críticos */
+  --bg-color: #f8fafc;
+  --text-main: #0f172a;
+  
+  color: var(--text-main);
   background:
-    radial-gradient(circle at top left, rgba(20, 184, 166, 0.2), transparent 35%),
-    radial-gradient(circle at bottom right, rgba(251, 113, 133, 0.18), transparent 25%),
-    linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-  font-family: "DM Sans", system-ui, sans-serif;
+    radial-gradient(circle at top left, rgba(13, 148, 136, 0.12), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(3, 105, 161, 0.1), transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  font-family: "Outfit", "Inter", system-ui, sans-serif;
 }
 
 * {

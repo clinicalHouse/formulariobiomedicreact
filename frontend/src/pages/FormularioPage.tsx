@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, Search, Send } from 'lucide-react';
 import { getFormularioOptions, searchResponsables, submitFormulario } from '../services/formularioService';
 import type { Area, ResponsableLookupItem, Sede } from '../types/formulario';
+import logoCH from '../assets/images/logoCH.webp';
 
 export function FormularioPage() {
   const [sedes, setSedes] = useState<Sede[]>([]);
@@ -141,17 +142,37 @@ export function FormularioPage() {
     }
   }
 
-  return (
-    <section className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-10">
-      {/* Header Section */}
-      <div className="rounded-[32px] bg-white/95 p-8 shadow-panel backdrop-blur-sm sm:p-10">
-        <div className="inline-flex rounded-2xl bg-tide/10 p-4 text-tide">
-          <CheckCircle2 size={28} />
+  if (success) {
+    return (
+      <section className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center p-6 text-center">
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-100 text-teal-600">
+          <CheckCircle2 size={48} />
         </div>
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.4em] text-tide/80">Operativo • Público</p>
-        <h1 className="mt-4 font-display text-4xl leading-tight text-ink sm:text-5xl">Limpieza y Desinfección</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-500">
-          Registra las actividades diarias de higienización. Mobiles-first: diseñado para facilitar el reporte desde el consultorio.
+        <h2 className="mb-2 text-3xl font-bold text-slate-900">¡Reporte Enviado!</h2>
+        <p className="mb-8 text-slate-600">
+          La información de limpieza ha sido registrada correctamente.
+        </p>
+        <button
+          onClick={() => window.location.reload()}
+          className="w-full rounded-2xl bg-teal-600 px-6 py-4 font-bold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+        >
+          Nuevo Reporte
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-2xl px-4 py-12 lg:py-20">
+      <div className="mb-12 flex flex-col items-center text-center">
+        <div className="mb-6 flex h-16 items-center justify-center rounded-2xl bg-white p-3 shadow-xl">
+          <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
+        </div>
+        <h1 className="mb-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          Control de <span className="text-teal-600">Limpieza</span>
+        </h1>
+        <p className="max-w-md text-lg text-slate-600">
+          Registro diario de aseo y desinfección de áreas biomédicas.
         </p>
       </div>
 
