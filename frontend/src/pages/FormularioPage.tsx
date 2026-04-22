@@ -234,7 +234,7 @@ export function FormularioPage() {
         </div>
 
         {/* Responsable Search */}
-        <div className="mt-8">
+        <div className="mt-8 relative z-50">
           <label className="group block">
             <span className="mb-3 block text-xs font-bold uppercase tracking-wider text-slate-500 group-focus-within:text-tide transition-colors">
               Responsable de la Limpieza
@@ -257,7 +257,7 @@ export function FormularioPage() {
 
           {/* Search Results */}
           {(searching || (responsables.length > 0 && !responsableId)) && (
-            <div className="mt-4 overflow-hidden rounded-2xl border-2 border-slate-100 bg-white shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="absolute left-0 right-0 top-[90px] mt-2 overflow-hidden rounded-2xl border-2 border-[#0057b4]/20 bg-white shadow-2xl shadow-[#0057b4]/10 animate-in fade-in slide-in-from-top-2 duration-200">
               {searching ? (
                 <div className="px-5 py-4 text-sm text-slate-400 italic">Buscando coincidencias...</div>
               ) : (
@@ -273,10 +273,10 @@ export function FormularioPage() {
                         setResponsables([]);
                         setSelectedAreas([]); // Limpiar selección previa
                       }}
-                      className="w-full px-5 py-4 text-left text-base font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0057b4] transition-colors sm:text-sm"
+                      className="w-full px-5 py-4 text-left text-base font-bold text-slate-700 hover:bg-[#0057b4] hover:text-white transition-colors sm:text-sm group flex justify-between items-center"
                     >
-                      {responsable.username}
-                      <span className="ml-2 text-xs font-normal text-slate-400">Verificado</span>
+                      <span>{responsable.username}</span>
+                      <span className="text-xs font-normal text-slate-400 group-hover:text-blue-100 transition-colors bg-slate-100 group-hover:bg-blue-800/50 px-2 py-1 rounded-full">Verificado</span>
                     </button>
                   ))}
                 </div>
