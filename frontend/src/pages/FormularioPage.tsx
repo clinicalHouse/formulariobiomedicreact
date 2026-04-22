@@ -334,7 +334,7 @@ export function FormularioPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div key={responsableId || 'empty'} className="grid gap-3 sm:grid-cols-2 animate-in fade-in slide-in-from-top-2 duration-500 fill-mode-both">
             {responsableId ? (
               filteredAreas.length > 0 ? (
                 filteredAreas.map((area) => {
@@ -345,17 +345,19 @@ export function FormularioPage() {
                       key={area.id}
                       type="button"
                       onClick={() => toggleArea(area.id)}
-                      className={`flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all ${
+                      className={`group flex items-center justify-between rounded-2xl border-2 py-4 pl-5 pr-4 text-left transition-all duration-300 ${
                         selected 
-                        ? 'border-[#0057b4] bg-blue-50 text-[#0057b4] ring-4 ring-blue-50' 
-                        : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
+                        ? 'border-[#0057b4] bg-[#0057b4] text-white shadow-lg shadow-blue-900/10 scale-[1.02]' 
+                        : 'border-[#0057b4]/10 bg-blue-50/30 text-slate-700 hover:bg-blue-50 hover:border-[#0057b4]/30 hover:shadow-md'
                       }`}
                     >
-                      <span className="text-sm font-bold truncate pr-2 leading-snug">{area.nombre_area}</span>
-                      <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
-                        selected ? 'bg-[#0057b4] border-[#0057b4] text-white shadow-md' : 'border-slate-200 bg-white'
+                      <span className={`text-sm font-bold truncate pr-2 leading-snug transition-colors ${selected ? 'text-white' : 'text-[#0057b4] group-hover:text-ink'}`}>
+                        {area.nombre_area}
+                      </span>
+                      <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300 ${
+                        selected ? 'bg-white border-transparent text-[#0057b4] shadow-sm scale-110' : 'border-[#0057b4]/20 bg-white group-hover:border-[#0057b4]/50'
                       }`}>
-                        {selected ? <CheckCircle2 size={14} /> : null}
+                        {selected ? <CheckCircle2 size={14} strokeWidth={3} /> : null}
                       </div>
                     </button>
                   );
