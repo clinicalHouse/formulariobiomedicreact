@@ -1,16 +1,21 @@
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost/api/v1';
 
 /**
- * Resuelve la URL de una imagen, asegurando que apunte a la API si es una ruta relativa.
+ * Resuelve la URL de una imagen, asegurando que apunte al servidor de archivos
+ * del hosting (raíz del dominio) si es una ruta relativa.
+ *
+ * Las firmas se guardan en la BD como rutas relativas (e.g. "uploads/abc_firma.png")
+ * y están servidas desde la raíz del dominio del hosting PHP, no desde /api/v1.
  */
 export function getImageUrl(path: string | null | undefined): string {
   if (!path) return '';
   if (path.startsWith('http')) return path;
   
-  // Limpiar el prefijo v1 de la base de la API para obtener la raíz del servidor de archivos
-  // Si la API_BASE_URL es https://api.co/api/v1, la raíz es https://api.co
-  const apiRoot = API_BASE_URL.replace(/\/v1\/?$/, '');
-  return `${apiRoot}/${path.replace(/^\//, '')}`;
+  // Quitar /api/v1 completo para obtener la raíz del hosting PHP
+  // Si API_BASE_URL es https://formulariobiomedica.clinicalhouse.co/api/v1
+  // la raíz del sitio es https://formulariobiomedica.clinicalhouse.co
+  const siteRoot = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+  return `${siteRoot}/${path.replace(/^\//, '')}`;
 }
 
 export type ApiRequestOptions = {
