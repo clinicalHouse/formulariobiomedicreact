@@ -178,20 +178,20 @@ export function FormularioPage() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12 lg:py-20">
-      <div className="mb-12 flex flex-col items-center text-center">
-        <div className="mb-6 flex h-16 items-center justify-center rounded-2xl bg-white p-3 shadow-xl">
+    <section className="mx-auto max-w-2xl px-4 py-8 sm:py-12 lg:py-20">
+      <div className="mb-8 flex flex-col items-center text-center sm:mb-12">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-3 shadow-xl sm:h-20 sm:w-20 sm:p-4">
           <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
         </div>
-        <h1 className="mb-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           Control de <span className="text-[#0057b4]">Limpieza</span>
         </h1>
-        <p className="max-w-md text-lg text-slate-600">
+        <p className="max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
           Registro diario de aseo y desinfección de áreas biomédicas.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-[32px] bg-white/95 p-8 shadow-panel backdrop-blur-sm sm:p-10">
+      <form onSubmit={handleSubmit} className="rounded-3xl bg-white/95 p-5 shadow-panel backdrop-blur-sm sm:rounded-[32px] sm:p-10">
         {loading ? <PublicNotice tone="neutral" message="Cargando opciones..." /> : null}
         {error ? <PublicNotice tone="error" message={error} /> : null}
         {success ? <PublicNotice tone="success" message={success} /> : null}
@@ -294,10 +294,10 @@ export function FormularioPage() {
                 key={option}
                 type="button"
                 onClick={() => setTurno(option)}
-                className={`flex h-16 items-center justify-center rounded-2xl border-2 text-sm font-bold transition-all ${
+                className={`flex h-14 items-center justify-center rounded-2xl border-2 text-sm font-bold transition-all active:scale-95 sm:h-16 ${
                   turno === option 
-                  ? 'border-ink bg-ink text-white shadow-md ring-4 ring-ink/10' 
-                  : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:border-slate-200 hover:bg-slate-50'
+                  ? 'border-[#0057b4] bg-[#0057b4] text-white shadow-md ring-4 ring-blue-500/20' 
+                  : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
                 }`}
               >
                 {option === 'AM' ? 'Mañana (AM)' : 'Tarde (PM)'}
@@ -321,13 +321,13 @@ export function FormularioPage() {
                   placeholder="Filtrar áreas..."
                   value={areaQuery}
                   onChange={e => setAreaQuery(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3 text-xs outline-none focus:border-tide transition-all"
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3 text-sm outline-none transition-all focus:border-tide sm:h-10 sm:text-xs"
                 />
               </div>
               <button
                 type="button"
                 onClick={toggleAllFiltered}
-                className="h-10 rounded-xl bg-slate-100 px-4 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap"
+                className="h-12 whitespace-nowrap rounded-xl bg-slate-100 px-5 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-200 active:bg-slate-300 sm:h-10 sm:px-4 sm:text-xs"
               >
                 {allFilteredSelected ? 'Quitar todos' : 'Marcar todos'}
               </button>

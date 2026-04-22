@@ -77,28 +77,31 @@ export function InventarioPage() {
       {!loading && !error ? (
         <div className="mt-6 grid gap-5 xl:grid-cols-2">
           {items.map((item) => (
-            <article key={item.id} className="rounded-[28px] bg-white/85 p-6 shadow-panel">
-              <div className="flex items-start justify-between gap-4">
+            <article key={item.id} className="relative rounded-[24px] bg-white/85 p-4 shadow-panel sm:rounded-[28px] sm:p-6">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.25em] text-slate-400">Equipo #{item.id}</p>
-                  <h3 className="mt-2 text-xl font-semibold text-slate-900">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Equipo #{item.id}</p>
+                  <h3 className="mt-1 text-lg font-bold leading-tight text-slate-900 sm:text-xl">
                     {item.nombre_equipo || 'Equipo sin nombre'}
                   </h3>
                 </div>
-                <span className="rounded-full bg-tide/10 px-3 py-1 text-xs font-semibold text-tide">
+                <span className="inline-flex items-center rounded-full bg-tide/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-tide">
                   {item.periodicidad_mantenimiento || 'Sin periodicidad'}
                 </span>
               </div>
 
-              <div className="mt-5 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
-                <InfoRow icon={<Tag size={16} />} label="Marca" value={item.marca} />
-                <InfoRow icon={<Boxes size={16} />} label="Modelo" value={item.modelo} />
-                <InfoRow icon={<Hospital size={16} />} label="Área" value={item.area_nombre} />
-                <InfoRow icon={<CalendarClock size={16} />} label="Ingreso" value={item.fecha_ingreso} />
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+                <InfoRow icon={<Tag size={16} strokeWidth={2.5} />} label="Marca" value={item.marca} />
+                <InfoRow icon={<Boxes size={16} strokeWidth={2.5} />} label="Modelo" value={item.modelo} />
+                <InfoRow icon={<Hospital size={16} strokeWidth={2.5} />} label="Área" value={item.area_nombre} className="col-span-2 sm:col-span-1" />
+                <InfoRow icon={<CalendarClock size={16} strokeWidth={2.5} />} label="Ingreso" value={item.fecha_ingreso} className="col-span-2 sm:col-span-1" />
               </div>
 
-              <div className="mt-5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                Serie: <span className="font-medium text-slate-700">{item.serie || 'No registrada'}</span>
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
+                <span className="flex items-center gap-2">
+                  <span className="block h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+                  Serie: <strong className="text-slate-700">{item.serie || 'No registrada'}</strong>
+                </span>
               </div>
             </article>
           ))}
@@ -112,17 +115,19 @@ function InfoRow({
   icon,
   label,
   value,
+  className = '',
 }: {
   icon: ReactNode;
   label: string;
   value?: string | number;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+    <div className={`flex items-center gap-2 sm:gap-3 rounded-2xl bg-slate-50 px-3 py-2 sm:px-4 sm:py-3 ${className}`}>
       <div className="text-tide">{icon}</div>
-      <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{label}</p>
-        <p className="mt-1 font-medium text-slate-700">{value || 'Sin dato'}</p>
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400 sm:text-xs">{label}</p>
+        <p className="mt-1 truncate text-xs font-medium text-slate-700 sm:text-sm">{value || 'Sin dato'}</p>
       </div>
     </div>
   );
