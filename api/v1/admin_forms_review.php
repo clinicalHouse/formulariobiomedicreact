@@ -25,12 +25,24 @@ if (!in_array($estado, ['PENDIENTE', 'COMPLETADO'], true)) {
 
 // Handle file upload if present
 if (isset($_FILES['firma_archivo']) && $_FILES['firma_archivo']['error'] === UPLOAD_ERR_OK) {
+    // --- VALIDACIÓN DE SEGURIDAD ---
+    $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    $max_size = 2 * 1024 * 1024; // 2MB
+
+    $file_ext = strtolower(pathinfo($_FILES['firma_archivo']['name'], PATHINFO_EXTENSION));
+    if (!in_array($file_ext, $allowed_extensions, true)) {
+        api_json(['ok' => false, 'message' => 'Tipo de archivo no permitido. Solo se aceptan imágenes (jpg, png, gif, webp).'], 422);
+    }
+    if ($_FILES['firma_archivo']['size'] > $max_size) {
+        api_json(['ok' => false, 'message' => 'Archivo demasiado grande. El tamaño máximo es 2MB.'], 422);
+    }
+    // --- FIN VALIDACIÓN ---
+
     $target_dir = dirname(__DIR__, 2) . '/uploads/';
     if (!is_dir($target_dir)) {
-        mkdir($target_dir, 0777, true);
+        mkdir($target_dir, 0755, true);
     }
 
-    $file_ext = pathinfo($_FILES['firma_archivo']['name'], PATHINFO_EXTENSION);
     $filename = uniqid('sig_', true) . '.' . $file_ext;
     $target_file = $target_dir . $filename;
 

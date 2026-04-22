@@ -106,11 +106,39 @@ Se realizó una auditoría y rediseño de las vistas principales para garantizar
 
 ---
 
+### 🛡️ 4. Auditoría de Seguridad (2026-04-22)
+Se realizó una auditoría exhaustiva comparando los 16 endpoints PHP del nuevo sistema con la `old_app`, cubriendo: SQL injection, autenticación, autorización por rol, CORS, uploads y exposición de datos.
+
+#### **Resultado General: APROBADO ✅ con 3 fixes aplicados**
+
+#### **Fix 1 — Validación de Uploads (`admin_forms_review.php`)**
+- **Riesgo:** Se podían subir archivos `.php` disfrazados como firmas (shell upload attack).
+- **Solución:** Validación estricta de extensión (solo `jpg, png, gif, webp`) y tamaño máximo (2MB). Permisos de directorio cambiados de `0777` a `0755`.
+
+#### **Fix 2 — CORS Duplicado (`admin_forms.php`)**
+- **Riesgo:** `api_handle_cors()` se llamaba 2 veces, enviando headers duplicados.
+- **Solución:** Eliminada la llamada duplicada.
+
+#### **Fix 3 — Protección de `/uploads/` (`.htaccess`)**
+- **Riesgo:** Si se lograba subir un `.php`, el servidor lo ejecutaría.
+- **Solución:** Nuevo `.htaccess` que bloquea ejecución de PHP, scripts y el listado del directorio.
+
+#### **Mapa de Permisos por Endpoint:**
+| Nivel | Endpoints |
+|---|---|
+| **Público** | `/public/forms/options`, `/public/forms/responsables`, `POST /forms` |
+| **Auth (cualquier logueado)** | `/inventario` |
+| **Supervisor+** | `/dashboard`, `/admin/forms`, `/admin/forms/review`, `/admin/reset-users`, `/user-signatures` |
+| **Solo Sistemas** | `/admin_stats`, `/admin/users`, `/admin/areas`, `/admin/sedes` |
+
+---
+
 ## 🛠️ Notas para Futuras IAs/Desarrolladores
 - **Arquitectura:** El frontend (React + Vite) consume una API PHP versionada (`/api/v1`).
 - **Despliegue:** Backend en Hostinger, Frontend en Vercel.
 - **Estilo:** Tailwind CSS con componentes personalizados de alta fidelidad.
 - **Regla de Oro:** Siempre verificar el `.htaccess` antes de diagnosticar errores de CORS si el endpoint es nuevo.
+- **Errores de extensiones:** Los errores de `searchAnalyzer.js`, `contentScript.js` y `runtime.lastError` **NO son de la app** — son de extensiones del navegador. Ignorarlos siempre.
 
 ---
 *Ultima actualización: 2026-04-22*

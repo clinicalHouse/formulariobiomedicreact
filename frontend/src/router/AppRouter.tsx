@@ -42,30 +42,9 @@ export function AppRouter() {
         />
         <Route path="reset-clave" element={<ResetClavePage />} />
         <Route path="admin/formularios/:id" element={<AdminFormDetailPage />} />
-        <Route
-          path="admin/usuarios"
-          element={
-            <SystemRoute>
-              <AdminUsersPage />
-            </SystemRoute>
-          }
-        />
-        <Route
-          path="admin/usuarios/nuevo"
-          element={
-            <SystemRoute>
-              <AdminUserFormPage />
-            </SystemRoute>
-          }
-        />
-        <Route
-          path="admin/usuarios/editar/:id"
-          element={
-            <SystemRoute>
-              <AdminUserFormPage />
-            </SystemRoute>
-          }
-        />
+        <Route path="admin/usuarios" element={<AdminUsersPage />} />
+        <Route path="admin/usuarios/nuevo" element={<AdminUserFormPage />} />
+        <Route path="admin/usuarios/editar/:id" element={<AdminUserFormPage />} />
         <Route
           path="admin/areas"
           element={

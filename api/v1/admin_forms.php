@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 api_handle_cors();
-api_handle_cors();
 $user = api_require_dashboard_user();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

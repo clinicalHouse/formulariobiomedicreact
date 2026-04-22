@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Users,
+  UserPlus,
   ShieldCheck,
   MapPin,
   Map,
@@ -96,6 +97,20 @@ export function DashboardLayout() {
             >
               <Users size={18} />
               Usuarios
+            </NavLink>
+          ) : null}
+
+          {canSeeDashboard ? (
+            <NavLink
+              to="/admin/usuarios/nuevo"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <UserPlus size={18} />
+              Crear Usuario
             </NavLink>
           ) : null}
 
