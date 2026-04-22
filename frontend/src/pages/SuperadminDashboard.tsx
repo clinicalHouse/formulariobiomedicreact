@@ -70,7 +70,7 @@ export function SuperadminDashboard() {
         <StatCard 
           icon={<Activity className="text-emerald-600" />} 
           title="Actividad 30d" 
-          value={stats?.chart.reduce((acc, curr) => acc + curr.total, 0) || 0} 
+          value={stats?.chart.reduce((acc, curr) => acc + Number(curr.total), 0) || 0} 
           subtitle="Formularios recibidos"
         />
       </div>
@@ -91,7 +91,7 @@ export function SuperadminDashboard() {
                 <div 
                   key={idx} 
                   className="bg-tide/20 hover:bg-tide transition-all rounded-t-sm flex-1 group relative cursor-pointer"
-                  style={{ height: `${(day.total / (Math.max(...stats.chart.map(d => d.total)) || 1)) * 100}%` }}
+                  style={{ height: `${(Number(day.total) / (Math.max(...stats.chart.map(d => Number(d.total))) || 1)) * 100}%` }}
                 >
                   <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-ink text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 shadow-xl font-bold">
                     {day.dia}: {day.total}
