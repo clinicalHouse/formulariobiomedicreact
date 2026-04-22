@@ -180,7 +180,7 @@ export function FormularioPage() {
   return (
     <section className="mx-auto max-w-2xl px-4 py-8 sm:py-12 lg:py-20">
       <div className="mb-8 flex flex-col items-center text-center sm:mb-12">
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-3 shadow-xl sm:h-20 sm:w-20 sm:p-4">
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[24px] bg-white p-4 shadow-xl shadow-blue-900/5 sm:h-24 sm:w-24 sm:p-5">
           <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
         </div>
         <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
@@ -205,7 +205,7 @@ export function FormularioPage() {
             <select
               value={sedeId}
               onChange={(event) => setSedeId(event.target.value)}
-              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all appearance-none cursor-pointer"
+              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-base font-medium text-slate-700 outline-none focus:border-[#0057b4] focus:bg-white transition-all appearance-none cursor-pointer sm:text-sm sm:h-16"
               required
             >
               <option value="">Selecciona una sede</option>
@@ -227,7 +227,7 @@ export function FormularioPage() {
               value={fecha}
               readOnly
               disabled
-              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-100 px-5 text-sm font-medium text-slate-400 outline-none cursor-not-allowed transition-all"
+              className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-100/50 px-5 text-base font-bold text-slate-400 outline-none cursor-not-allowed transition-all sm:text-sm sm:h-16"
               required
             />
           </label>
@@ -240,7 +240,7 @@ export function FormularioPage() {
               Responsable de la Limpieza
             </span>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-tide transition-colors" size={20} />
+              <Search className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0057b4] transition-colors" size={20} />
               <input
                 value={responsableQuery}
                 onChange={(event) => {
@@ -249,7 +249,7 @@ export function FormularioPage() {
                   setResponsableAllowedAreas('');
                 }}
                 placeholder="Busca por tu nombre o usuario..."
-                className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 pl-14 pr-5 text-sm font-medium outline-none focus:border-tide focus:bg-white transition-all"
+                className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 pl-14 pr-5 text-base font-medium text-slate-800 outline-none focus:border-[#0057b4] focus:bg-white transition-all sm:text-sm sm:h-16"
                 required
               />
             </div>
@@ -273,7 +273,7 @@ export function FormularioPage() {
                         setResponsables([]);
                         setSelectedAreas([]); // Limpiar selección previa
                       }}
-                      className="w-full px-5 py-4 text-left text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-[#0057b4] transition-colors"
+                      className="w-full px-5 py-4 text-left text-base font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0057b4] transition-colors sm:text-sm"
                     >
                       {responsable.username}
                       <span className="ml-2 text-xs font-normal text-slate-400">Verificado</span>
@@ -294,9 +294,9 @@ export function FormularioPage() {
                 key={option}
                 type="button"
                 onClick={() => setTurno(option)}
-                className={`flex h-14 items-center justify-center rounded-2xl border-2 text-sm font-bold transition-all active:scale-95 sm:h-16 ${
+                className={`flex h-14 items-center justify-center rounded-2xl border-2 text-sm font-bold transition-all active:scale-[0.98] sm:h-16 ${
                   turno === option 
-                  ? 'border-[#0057b4] bg-[#0057b4] text-white shadow-md ring-4 ring-blue-500/20' 
+                  ? 'border-[#0057b4] bg-[#0057b4] text-white shadow-lg shadow-blue-900/10' 
                   : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
                 }`}
               >
@@ -313,21 +313,21 @@ export function FormularioPage() {
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Áreas a Limpiar</p>
               <p className="text-sm text-slate-400 mt-1">Selecciona todos los espacios higienizados.</p>
             </div>
-            <div className="flex gap-2">
-              <div className="relative flex-1 sm:w-48">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="relative flex-1">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input 
                   type="text"
                   placeholder="Filtrar áreas..."
                   value={areaQuery}
                   onChange={e => setAreaQuery(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-3 text-sm outline-none transition-all focus:border-tide sm:h-10 sm:text-xs"
+                  className="h-14 w-full rounded-2xl border-2 border-slate-100 bg-slate-50/50 pl-11 pr-4 text-base font-medium outline-none transition-all focus:border-[#0057b4] focus:bg-white sm:text-sm"
                 />
               </div>
               <button
                 type="button"
                 onClick={toggleAllFiltered}
-                className="h-12 whitespace-nowrap rounded-xl bg-slate-100 px-5 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-200 active:bg-slate-300 sm:h-10 sm:px-4 sm:text-xs"
+                className="h-14 whitespace-nowrap rounded-2xl bg-blue-50/80 px-6 text-sm font-bold text-[#0057b4] transition-colors hover:bg-blue-100 active:bg-blue-200"
               >
                 {allFilteredSelected ? 'Quitar todos' : 'Marcar todos'}
               </button>
@@ -351,9 +351,9 @@ export function FormularioPage() {
                         : 'border-slate-100 bg-slate-50/50 text-slate-600 hover:bg-slate-50 hover:border-slate-200'
                       }`}
                     >
-                      <span className="text-sm font-bold truncate">{area.nombre_area}</span>
-                      <div className={`flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all ${
-                        selected ? 'bg-[#0057b4] border-[#0057b4] text-white shadow-sm' : 'border-slate-200 bg-white'
+                      <span className="text-sm font-bold truncate pr-2 leading-snug">{area.nombre_area}</span>
+                      <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                        selected ? 'bg-[#0057b4] border-[#0057b4] text-white shadow-md' : 'border-slate-200 bg-white'
                       }`}>
                         {selected ? <CheckCircle2 size={14} /> : null}
                       </div>
@@ -381,11 +381,11 @@ export function FormularioPage() {
         </div>
 
         {/* Submit Section */}
-        <div className="mt-12 flex flex-col items-center gap-4">
+        <div className="mt-12 flex flex-col items-center gap-5">
           <button
             type="submit"
             disabled={loading || saving || !responsableId || selectedAreas.length === 0}
-            className="w-full h-16 inline-flex items-center justify-center gap-3 rounded-[20px] bg-ink px-10 text-base font-bold text-white transition-all hover:bg-slate-800 hover:scale-[1.01] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 shadow-xl shadow-slate-200 sm:w-auto"
+            className="w-full h-16 sm:h-16 inline-flex items-center justify-center gap-3 rounded-2xl bg-ink px-10 text-base font-bold text-white transition-all hover:bg-slate-800 hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 shadow-xl shadow-ink/20"
           >
             {saving ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -394,7 +394,7 @@ export function FormularioPage() {
             )}
             {saving ? 'Procesando Envío...' : 'Firmar y Enviar Reporte'}
           </button>
-          <p className="text-[10px] uppercase font-bold tracking-widest text-slate-400">Datos protegidos • Clinical House Biomedical</p>
+          <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-slate-400 opacity-80">Datos protegidos • Clinical House Biomedical</p>
         </div>
       </form>
     </section>
