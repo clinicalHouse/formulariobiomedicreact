@@ -26,20 +26,55 @@ RewriteRule ^ - [R=204,L]
 # -------------------------------------------------------
 # Rutas limpias de la API v1
 # -------------------------------------------------------
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 
+# Auth
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/auth/login/?$                 v1/auth/login.php [L,QSA]
+
+# Admin endpoints
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/admin_stats/?$                v1/admin_stats.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/users/?$                v1/admin_users.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/areas/?$                v1/admin_areas.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/forms/review/?$         v1/admin_forms_review.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/forms/?$                v1/admin_forms.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/reset-users/?$          v1/admin_reset_users.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/admin/sedes/?$                v1/admin_sedes.php [L,QSA]
+
+# Dashboard & public
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/user-signatures/?$            v1/user_signatures.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/dashboard/?$                  v1/dashboard.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/public/forms/options/?$       v1/public_forms_options.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/public/forms/responsables/?$  v1/public_form_responsables.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/forms/?$                      v1/forms.php [L,QSA]
+
+# Inventario
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/inventario/([0-9]+)/?$        v1/inventario.php?id=$1 [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/inventario/?$                 v1/inventario.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/?$                            v1/index.php [L,QSA]
