@@ -1,6 +1,7 @@
 import {
   Building2,
   ClipboardList,
+  FileBarChart2,
   FilePenLine,
   KeyRound,
   LayoutDashboard,
@@ -97,6 +98,20 @@ export function DashboardLayout() {
             >
               <Users size={18} />
               Usuarios
+            </NavLink>
+          ) : null}
+
+          {canSeeDashboard ? (
+            <NavLink
+              to="/informe"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                  isActive ? 'bg-[#0057b4] text-white' : 'bg-white/70 text-slate-700 hover:bg-white'
+                }`
+              }
+            >
+              <FileBarChart2 size={18} />
+              Informe
             </NavLink>
           ) : null}
 

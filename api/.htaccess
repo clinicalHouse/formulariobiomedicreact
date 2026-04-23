@@ -53,6 +53,9 @@ RewriteRule ^v1/admin/reset-users/?$          v1/admin_reset_users.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/sedes/?$                v1/admin_sedes.php [L,QSA]
 
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/admin/report/?$               v1/admin_report.php [L,QSA]
+
 # Dashboard & public
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/user-signatures/?$            v1/user_signatures.php [L,QSA]

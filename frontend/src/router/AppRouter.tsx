@@ -9,6 +9,7 @@ import { AdminFormDetailPage } from '../pages/AdminFormDetailPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { AdminUserFormPage } from '../pages/AdminUserFormPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { InformePage } from '../pages/InformePage';
 import { LoginPage } from '../pages/LoginPage';
 import { FormularioPage } from '../pages/FormularioPage';
 import { ResetClavePage } from '../pages/ResetClavePage';
@@ -41,6 +42,7 @@ export function AppRouter() {
           }
         />
         <Route path="reset-clave" element={<ResetClavePage />} />
+        <Route path="informe" element={<InformePage />} />
         <Route path="admin/formularios/:id" element={<AdminFormDetailPage />} />
         <Route path="admin/usuarios" element={<AdminUsersPage />} />
         <Route path="admin/usuarios/nuevo" element={<AdminUserFormPage />} />

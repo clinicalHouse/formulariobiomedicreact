@@ -90,3 +90,45 @@ export type UserSignaturesResponse = {
     total: number;
   };
 };
+
+// --- Informe de Actividades ---
+
+export type ReportItem = {
+  fecha: string;
+  turno: 'AM' | 'PM';
+  area: string | null;
+  responsable: string;
+  created_at: string;
+};
+
+export type ReportFilters = {
+  fecha?: string;
+  turno?: string;
+  area?: string;
+  responsable?: string;
+  orden_columna?: 'fecha' | 'created_at';
+  orden_direccion?: 'ASC' | 'DESC';
+  page?: number;
+  limit?: number;
+};
+
+export type ReportAreaOption = {
+  id: number;
+  nombre: string;
+};
+
+export type ReportPagination = {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+};
+
+export type ReportResponse = {
+  ok: true;
+  data: {
+    items: ReportItem[];
+    pagination: ReportPagination;
+    areas: ReportAreaOption[];
+  };
+};
