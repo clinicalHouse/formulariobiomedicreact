@@ -53,8 +53,8 @@ export function LoginPage() {
         <section className="p-6 sm:p-10">
           <div className="mx-auto max-w-md">
             <div className="mb-8 flex justify-center lg:justify-start">
-              <div className="h-16 rounded-2xl bg-white p-3 shadow-sm border border-slate-100">
-                <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
+              <div className="h-24 rounded-2xl bg-white p-2 shadow-sm border border-slate-100 flex items-center justify-center">
+                <img src={logoCH} alt="Clinical House" className="h-20 w-20 object-contain" />
               </div>
             </div>
 

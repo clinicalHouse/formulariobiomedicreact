@@ -180,8 +180,8 @@ export function FormularioPage() {
   return (
     <section className="mx-auto max-w-2xl px-4 py-8 sm:py-12 lg:py-20">
       <div className="mb-8 flex flex-col items-center text-center sm:mb-12">
-        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[24px] bg-white p-4 shadow-xl shadow-blue-900/5 sm:h-24 sm:w-24 sm:p-5">
-          <img src={logoCH} alt="Clinical House" className="h-full object-contain" />
+        <div className="mb-6 flex h-28 w-28 items-center justify-center rounded-[32px] bg-white p-2 shadow-xl shadow-blue-900/5 sm:h-36 sm:w-36 sm:p-3">
+          <img src={logoCH} alt="Clinical House" className="h-[85%] w-[85%] object-contain" />
         </div>
         <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           Control de <span className="text-[#0057b4]">Limpieza</span>

@@ -9,9 +9,13 @@ import type {
   UserSignaturesResponse,
 } from '../types/adminForms';
 
-export function getAdminForms(token: string | null, estado = '') {
-  const query = estado ? `?estado=${encodeURIComponent(estado)}` : '';
-  return apiRequest<AdminFormsResponse>(`/admin/forms${query}`, { token });
+export function getAdminForms(token: string | null, estado = '', page = 1, limit = 15) {
+  const params = new URLSearchParams();
+  if (estado) params.append('estado', estado);
+  params.append('page', String(page));
+  params.append('limit', String(limit));
+
+  return apiRequest<AdminFormsResponse>(`/admin/forms?${params.toString()}`, { token });
 }
 
 export function searchResetUsers(token: string | null, query: string) {
