@@ -100,8 +100,15 @@ if ($method === 'POST') {
     $rol = trim((string) ($body['rol'] ?? 'operativo'));
     $area = trim((string) ($body['area'] ?? ''));
 
-    if ($username === '' || $password === '') {
-        api_json(['ok' => false, 'message' => 'Usuario y clave son obligatorios.'], 422);
+    if ($username === '') {
+        api_json(['ok' => false, 'message' => 'El nombre de usuario es obligatorio.'], 422);
+    }
+
+    // Operativos no necesitan contraseña (solo llenan formularios con su nombre)
+    // Supervisores y admin sí requieren contraseña obligatoria
+    $needsPassword = !in_array($rol, ['operativo', 'usuario'], true);
+    if ($needsPassword && $password === '') {
+        api_json(['ok' => false, 'message' => 'La contraseña es obligatoria para el rol de ' . $rol . '.'], 422);
     }
 
     // Si el creador es supervisor, forzar rol operativo y validar área
@@ -122,9 +129,10 @@ if ($method === 'POST') {
     }
     $checkStmt->close();
 
-    $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
+    // Operativos: contraseña vacía; otros roles: hash bcrypt
+    $storedPassword = ($password !== '') ? password_hash($password, PASSWORD_BCRYPT) : '';
     $stmt = $conn->prepare('INSERT INTO usuarios (username, password, rol, area) VALUES (?, ?, ?, ?)');
-    $stmt->bind_param('ssss', $username, $hashedPassword, $rol, $area);
+    $stmt->bind_param('ssss', $username, $storedPassword, $rol, $area);
 
     if ($stmt->execute()) {
         api_json(['ok' => true, 'message' => 'Usuario creado correctamente.'], 201);

@@ -142,6 +142,7 @@ export function AdminUserFormPage() {
                   />
                 </div>
 
+                {rol !== 'operativo' ? (
                 <div>
                   <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500">
                     {isEdit ? 'Nueva Contraseña (dejar vacío para mantener)' : 'Contraseña'}
@@ -152,12 +153,20 @@ export function AdminUserFormPage() {
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      required={!isEdit && rol !== 'operativo'}
+                      required={!isEdit}
                       className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm outline-none focus:border-tide transition-all"
-                      placeholder={rol === 'operativo' ? 'Opcional para operativos' : '••••••••'}
+                      placeholder="••••••••"
                     />
                   </div>
                 </div>
+                ) : (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <p className="text-sm text-emerald-700 font-medium">
+                    <span className="font-bold">ℹ Operativos no requieren contraseña.</span>{' '}
+                    Este usuario solo llenará formularios usando su nombre.
+                  </p>
+                </div>
+                )}
 
                 {isAdmin && (
                   <div>
