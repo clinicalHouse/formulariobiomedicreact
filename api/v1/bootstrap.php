@@ -91,7 +91,7 @@ function api_issue_token(array $user): string
         'username' => $user['username'],
         'rol' => $user['rol'],
         'area' => $user['area'] ?? null,
-        'exp' => time() + 60 * 60 * 8,
+        'exp' => time() + 60 * 60 * 24,
     ], JSON_UNESCAPED_UNICODE));
 
     $signature = hash_hmac('sha256', $header . '.' . $payload, $config['app_key'], true);

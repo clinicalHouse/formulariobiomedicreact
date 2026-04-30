@@ -37,6 +37,17 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const data = await response.json();
 
   if (!response.ok) {
+    // Si el backend rechaza con 401 (token expirado / inválido),
+    // limpiar la sesión local y redirigir al login automáticamente.
+    if (response.status === 401) {
+      window.localStorage.removeItem('biomedica_token');
+      window.localStorage.removeItem('biomedica_user');
+      window.localStorage.removeItem('biomedica_login_ts');
+      window.location.href = '/login';
+      // Lanzar igualmente para cortar la cadena de promesas
+      throw new Error('Sesión expirada. Redirigiendo al login...');
+    }
+
     throw new Error(data.message || 'No se pudo completar la solicitud.');
   }
 
