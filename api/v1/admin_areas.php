@@ -4,10 +4,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 api_handle_cors();
-api_require_system_user();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+// GET: supervisores y sistemas pueden leer áreas (necesario para crear usuarios)
+// POST: solo sistemas puede crear áreas nuevas
+if ($method === 'GET') {
+    $user = api_require_dashboard_user();
+} else {
+    $user = api_require_system_user();
+}
 if ($method === 'GET') {
     $result = $conn->query('SELECT id, nombre_area FROM areas ORDER BY id ASC');
     $rows = [];
