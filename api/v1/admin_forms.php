@@ -74,6 +74,10 @@ if ($method === 'GET') {
     // Existing list logic
     $estado = trim((string) ($_GET['estado'] ?? ''));
     $estado = in_array($estado, ['PENDIENTE', 'COMPLETADO'], true) ? $estado : '';
+    $page = max(1, (int) ($_GET['page'] ?? 1));
+    $limit = max(1, min(100, (int) ($_GET['limit'] ?? 15)));
+    $offset = ($page - 1) * $limit;
+
     $whereSqlArr = [];
     $types = '';
     $params = [];
@@ -94,11 +98,29 @@ if ($method === 'GET') {
             array_push($params, ...$areas);
         } else {
             // No areas assigned means no access to list if not system
-            api_json(['ok' => true, 'data' => ['items' => [], 'total' => 0]]);
+            api_json(['ok' => true, 'data' => ['items' => [], 'total' => 0, 'pagination' => ['total' => 0, 'page' => 1, 'limit' => $limit, 'pages' => 0]]]);
         }
     }
 
     $whereSql = $whereSqlArr ? 'WHERE ' . implode(' AND ', $whereSqlArr) : '';
+
+    // Count total records for pagination
+    $countSql = "SELECT COUNT(*) AS cnt
+    FROM formulario_parte1 f
+    JOIN usuarios u ON f.responsable = u.id
+    LEFT JOIN areas a ON f.area_id = a.id
+    LEFT JOIN sedes s ON f.sede_id = s.id
+    $whereSql";
+
+    $countStmt = $conn->prepare($countSql);
+    if ($params) {
+        api_bind_dynamic_params($countStmt, $types, $params);
+    }
+    $countStmt->execute();
+    $totalRows = (int) $countStmt->get_result()->fetch_assoc()['cnt'];
+    $countStmt->close();
+
+    $totalPages = $totalRows > 0 ? (int) ceil($totalRows / $limit) : 0;
 
     $sql = "SELECT
         f.id,
@@ -116,12 +138,13 @@ if ($method === 'GET') {
     LEFT JOIN sedes s ON f.sede_id = s.id
     $whereSql
     ORDER BY f.created_at DESC
-    LIMIT 100";
+    LIMIT ? OFFSET ?";
+
+    $paginatedTypes = $types . 'ii';
+    $paginatedParams = array_merge($params, [$limit, $offset]);
 
     $stmt = $conn->prepare($sql);
-    if ($params) {
-        api_bind_dynamic_params($stmt, $types, $params);
-    }
+    api_bind_dynamic_params($stmt, $paginatedTypes, $paginatedParams);
     $stmt->execute();
     $result = $stmt->get_result();
 
@@ -145,7 +168,13 @@ if ($method === 'GET') {
         'ok' => true,
         'data' => [
             'items' => $items,
-            'total' => count($items),
+            'total' => $totalRows,
+            'pagination' => [
+                'total' => $totalRows,
+                'page' => $page,
+                'limit' => $limit,
+                'pages' => $totalPages,
+            ],
         ],
     ]);
 }

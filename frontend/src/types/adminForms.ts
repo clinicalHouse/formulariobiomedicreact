@@ -10,11 +10,19 @@ export type AdminFormItem = {
   observaciones: string | null;
 };
 
+export type AdminFormsPagination = {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+};
+
 export type AdminFormsResponse = {
   ok: true;
   data: {
     items: AdminFormItem[];
     total: number;
+    pagination: AdminFormsPagination;
   };
 };
 
