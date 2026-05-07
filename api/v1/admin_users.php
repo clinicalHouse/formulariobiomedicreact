@@ -39,12 +39,16 @@ if ($method === 'GET') {
             }
         }
 
+        // Mapeo inverso BD → Frontend
+        $rolMapInv = ['usuario' => 'operativo'];
+        $frontRol = $rolMapInv[$userItem['rol']] ?? $userItem['rol'];
+
         api_json([
             'ok' => true,
             'data' => [
                 'id' => (int) $userItem['id'],
                 'username' => $userItem['username'],
-                'rol' => $userItem['rol'],
+                'rol' => $frontRol,
                 'area' => $userItem['area'],
                 'created_at' => $userItem['created_at'],
             ],
@@ -79,12 +83,13 @@ if ($method === 'GET') {
     $stmt->execute();
     $result = $stmt->get_result();
 
+    $rolMapInv = ['usuario' => 'operativo'];
     $rows = [];
     while ($row = $result->fetch_assoc()) {
         $rows[] = [
             'id' => (int) $row['id'],
             'username' => $row['username'],
-            'rol' => $row['rol'],
+            'rol' => $rolMapInv[$row['rol']] ?? $row['rol'],
             'area' => $row['area'],
             'created_at' => $row['created_at'],
         ];
@@ -120,6 +125,11 @@ if ($method === 'POST') {
         }
     }
 
+    // === MAPEO FRONTEND → BD ===
+    // El frontend usa 'operativo' y 'admin' pero la BD tiene enum('usuario', 'supervisor')
+    $rolMap = ['operativo' => 'usuario', 'admin' => 'supervisor'];
+    $dbRol = $rolMap[$rol] ?? $rol;
+
     // Check for duplicate username
     $checkStmt = $conn->prepare('SELECT id FROM usuarios WHERE username = ? LIMIT 1');
     $checkStmt->bind_param('s', $username);
@@ -132,7 +142,7 @@ if ($method === 'POST') {
     // Operativos: contraseña vacía; otros roles: hash bcrypt
     $storedPassword = ($password !== '') ? password_hash($password, PASSWORD_BCRYPT) : '';
     $stmt = $conn->prepare('INSERT INTO usuarios (username, password, rol, area) VALUES (?, ?, ?, ?)');
-    $stmt->bind_param('ssss', $username, $storedPassword, $rol, $area);
+    $stmt->bind_param('ssss', $username, $storedPassword, $dbRol, $area);
 
     if ($stmt->execute()) {
         api_json(['ok' => true, 'message' => 'Usuario creado correctamente.'], 201);
@@ -166,6 +176,10 @@ if ($method === 'PUT') {
         }
     }
 
+    // === MAPEO FRONTEND → BD ===
+    $rolMap = ['operativo' => 'usuario', 'admin' => 'supervisor'];
+    $dbRol = $rolMap[$rol] ?? $rol;
+
     // Check for duplicate username excluding current ID
     $checkStmt = $conn->prepare('SELECT id FROM usuarios WHERE username = ? AND id != ? LIMIT 1');
     $checkStmt->bind_param('si', $username, $id);
@@ -178,16 +192,67 @@ if ($method === 'PUT') {
     if ($password !== '') {
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         $stmt = $conn->prepare('UPDATE usuarios SET username = ?, password = ?, rol = ?, area = ? WHERE id = ?');
-        $stmt->bind_param('ssssi', $username, $hashedPassword, $rol, $area, $id);
+        $stmt->bind_param('ssssi', $username, $hashedPassword, $dbRol, $area, $id);
     } else {
         $stmt = $conn->prepare('UPDATE usuarios SET username = ?, rol = ?, area = ? WHERE id = ?');
-        $stmt->bind_param('sssi', $username, $rol, $area, $id);
+        $stmt->bind_param('sssi', $username, $dbRol, $area, $id);
     }
 
     if ($stmt->execute()) {
         api_json(['ok' => true, 'message' => 'Usuario actualizado correctamente.']);
     } else {
         api_json(['ok' => false, 'message' => 'Error al actualizar el usuario.'], 500);
+    }
+}
+
+if ($method === 'DELETE') {
+    $id = (int) ($_GET['id'] ?? 0);
+
+    if ($id <= 0) {
+        api_json(['ok' => false, 'message' => 'ID invalido.'], 422);
+    }
+
+    // Solo superadmin (sistemas) y supervisores pueden borrar
+    // Supervisores solo pueden borrar usuarios de sus áreas
+
+    // PROTECCIÓN: No se puede borrar la cuenta de sistemas
+    $targetStmt = $conn->prepare("SELECT id, username, rol, area FROM usuarios WHERE id = ? LIMIT 1");
+    $targetStmt->bind_param('i', $id);
+    $targetStmt->execute();
+    $targetUser = $targetStmt->get_result()->fetch_assoc();
+    $targetStmt->close();
+
+    if (!$targetUser) {
+        api_json(['ok' => false, 'message' => 'Usuario no encontrado.'], 404);
+    }
+
+    if (str_contains(strtolower($targetUser['username']), 'sistemas')) {
+        api_json(['ok' => false, 'message' => 'Seguridad: No se puede eliminar la cuenta de sistemas.'], 403);
+    }
+
+    // Si es supervisor (no sistemas), solo puede borrar usuarios de sus áreas
+    if (!api_is_system_user($user)) {
+        $allowedAreas = api_area_names($user);
+        $userArea = trim((string)($targetUser['area'] ?? ''));
+        $match = false;
+        foreach ($allowedAreas as $area) {
+            if (str_contains($userArea, $area)) {
+                $match = true;
+                break;
+            }
+        }
+        if (!$match) {
+            api_json(['ok' => false, 'message' => 'No tienes permisos para eliminar este usuario.'], 403);
+        }
+    }
+
+    $stmt = $conn->prepare('DELETE FROM usuarios WHERE id = ?');
+    $stmt->bind_param('i', $id);
+
+    if ($stmt->execute()) {
+        api_json(['ok' => true, 'message' => 'Usuario eliminado correctamente.']);
+    } else {
+        api_json(['ok' => false, 'message' => 'Error al eliminar el usuario.'], 500);
     }
 }
 

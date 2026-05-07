@@ -37,6 +37,13 @@ export function updateAdminUser(token: string | null, id: number, data: Partial<
   });
 }
 
+export function deleteAdminUser(token: string | null, id: number) {
+  return apiRequest<{ ok: true; message: string }>(`/admin/users?id=${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 // SEDES
 export function getAdminSedes(token: string | null) {
   return apiRequest<{ ok: true; data: { items: any[]; total: number } }>('/admin/sedes', { token });

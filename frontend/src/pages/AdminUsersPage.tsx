@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Edit, UserPlus, Users } from 'lucide-react';
+import { Edit, Trash2, UserPlus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
-import { getAdminUsers } from '../services/adminService';
+import { getAdminUsers, deleteAdminUser } from '../services/adminService';
 import type { AdminUserItem } from '../types/admin';
 
 export function AdminUsersPage() {
@@ -10,18 +10,16 @@ export function AdminUsersPage() {
   const [items, setItems] = useState<AdminUserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    async function loadUsers() {
+    async function load() {
       try {
         setLoading(true);
         const response = await getAdminUsers(token);
-        if (!active) {
-          return;
-        }
-
+        if (!active) return;
         setItems(response.data.items);
         setError(null);
       } catch (requestError) {
@@ -31,18 +29,29 @@ export function AdminUsersPage() {
           );
         }
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     }
 
-    void loadUsers();
-
-    return () => {
-      active = false;
-    };
+    void load();
+    return () => { active = false; };
   }, [token]);
+
+  async function handleDelete(userId: number, username: string) {
+    if (!confirm(`¿Estás seguro de que quieres eliminar al usuario "${username}"?\n\nEsta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    try {
+      setDeletingId(userId);
+      await deleteAdminUser(token, userId);
+      setItems(current => current.filter(item => item.id !== userId));
+    } catch (requestError) {
+      alert(requestError instanceof Error ? requestError.message : 'Error al eliminar el usuario.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   return (
     <section className="space-y-6">
@@ -87,14 +96,23 @@ export function AdminUsersPage() {
                         <h4 className="text-lg font-bold text-slate-900 leading-tight">{item.username}</h4>
                         <p className="mt-1 text-sm text-slate-500">Áreas: <span className="font-medium text-slate-700">{item.area || 'Sin areas'}</span></p>
                       </div>
-                      <div className="pt-2">
+                      <div className="pt-2 flex gap-2">
                         <Link
                           to={`/admin/usuarios/editar/${item.id}`}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-200 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-300 active:bg-slate-400"
+                          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-200 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-300 active:bg-slate-400"
                         >
                           <Edit size={16} />
-                          <span>Editar Usuario</span>
+                          <span>Editar</span>
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id, item.username)}
+                          disabled={deletingId === item.id}
+                          className="flex items-center justify-center gap-2 rounded-xl bg-rose-100 px-4 py-3 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-200 active:bg-rose-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Trash2 size={16} />
+                          {deletingId === item.id ? '...' : 'Borrar'}
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -119,13 +137,24 @@ export function AdminUsersPage() {
                         <td className="px-4 py-4">{item.rol}</td>
                         <td className="px-4 py-4">{item.area || 'Sin areas'}</td>
                         <td className="rounded-r-2xl px-4 py-4 text-center">
-                          <Link
-                            to={`/admin/usuarios/editar/${item.id}`}
-                            className="inline-flex items-center gap-2 rounded-xl bg-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-300"
-                          >
-                            <Edit size={14} />
-                            <span>Editar</span>
-                          </Link>
+                          <div className="flex items-center justify-center gap-2">
+                            <Link
+                              to={`/admin/usuarios/editar/${item.id}`}
+                              className="inline-flex items-center gap-2 rounded-xl bg-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-300"
+                            >
+                              <Edit size={14} />
+                              <span>Editar</span>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(item.id, item.username)}
+                              disabled={deletingId === item.id}
+                              className="inline-flex items-center gap-2 rounded-xl bg-rose-100 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <Trash2 size={14} />
+                              {deletingId === item.id ? '...' : 'Borrar'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
