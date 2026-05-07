@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FileBarChart2, Search, X, ChevronLeft, ChevronRight,
-  ArrowUpDown, ArrowUp, ArrowDown, Calendar, Filter, Trophy,
+  ArrowUpDown, ArrowUp, ArrowDown, Calendar, Filter, Trophy, Download, FileText,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
 import { getAdminReport } from '../services/adminReportService';
 import { getDashboardCharts } from '../services/dashboardService';
+import { exportReportToCSV, exportReportToPDF, loadLogoAsBase64 } from '../utils/exportUtils';
 import type { ReportItem, ReportAreaOption, ReportPagination, ReportFilters } from '../types/adminForms';
 import type { ChartAreaItem, TopResponsableItem } from '../types/dashboard';
+import logoCorr from '../assets/images/logo_correos.webp';
 
 const PIE_COLORS = ['#0057b4','#00a67e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#06b6d4','#e11d48','#a855f7','#22c55e','#eab308','#3b82f6','#10b981','#f43f5e'];
 
@@ -86,6 +88,10 @@ export function InformePage() {
   const [topResp, setTopResp] = useState<TopResponsableItem[]>([]);
   const [chartsLoaded, setChartsLoaded] = useState(false);
 
+  // Logo base64 for PDF
+  const logoB64 = useRef<string | null>(null);
+  useEffect(() => { loadLogoAsBase64(logoCorr).then(b => { logoB64.current = b; }); }, []);
+
   // Load charts once
   useEffect(() => {
     getDashboardCharts(token)
@@ -125,6 +131,10 @@ export function InformePage() {
   };
 
   const handleClear = () => { setFecha(new Date().toISOString().slice(0, 10)); setTurno(''); setArea(''); setResponsable(''); setSearchParams({}); setItems([]); setPagination({ total: 0, page: 1, limit: 20, pages: 0 }); setHasSearched(false); setError(null); };
+
+  const currentFilters = { fecha: fecha || undefined, turno: turno || undefined, area: area || undefined, responsable: responsable || undefined };
+  const handleCSV = () => exportReportToCSV(items, currentFilters);
+  const handlePDF = () => exportReportToPDF(items, currentFilters, logoB64.current);
 
   const handleSort = (col: 'fecha' | 'created_at') => {
     const newDir = urlOrdenCol === col && urlOrdenDir === 'DESC' ? 'ASC' : 'DESC';
@@ -210,9 +220,16 @@ export function InformePage() {
             <input id="report-responsable" type="text" value={responsable} onChange={e => setResponsable(e.target.value)} placeholder="Buscar por nombre..." className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-300 focus:border-[#0057b4] focus:ring-2 focus:ring-[#0057b4]/10" />
           </div>
         </div>
-        <div className="mt-6 flex items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button type="submit" disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-[#0057b4] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition hover:bg-[#004494] disabled:opacity-60"><Search size={16} />{loading ? 'Buscando...' : 'Buscar'}</button>
           <button type="button" onClick={handleClear} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"><X size={16} />Limpiar</button>
+          {items.length > 0 && (
+            <>
+              <div className="hidden sm:block h-8 w-px bg-slate-200" />
+              <button type="button" onClick={handleCSV} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-emerald-700"><Download size={16} />Excel CSV</button>
+              <button type="button" onClick={handlePDF} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-900/20 transition hover:bg-rose-700"><FileText size={16} />PDF</button>
+            </>
+          )}
         </div>
       </form>
 
