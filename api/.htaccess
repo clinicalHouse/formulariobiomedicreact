@@ -54,6 +54,9 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/sedes/?$                v1/admin_sedes.php [L,QSA]
 
 RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/admin/stats-charts/?$         v1/admin_stats_charts.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/report/?$               v1/admin_report.php [L,QSA]
 
 # Dashboard & public

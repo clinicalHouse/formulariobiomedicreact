@@ -27,3 +27,25 @@ export type DashboardResponse = {
     };
   };
 };
+
+// --- Chart Stats ---
+
+export type ChartAreaItem = {
+  area: string;
+  total: number;
+};
+
+export type TopResponsableItem = {
+  username: string;
+  total: number;
+  completados: number;
+};
+
+export type DashboardChartsResponse = {
+  ok: true;
+  data: {
+    por_area: ChartAreaItem[];
+    por_estado: { pendientes: number; completados: number };
+    top_responsables: TopResponsableItem[];
+  };
+};
