@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, Clock3, Eye, ListFilter } from 'lucide-react';
+import { ClipboardCheck, Clock3, Eye, ListFilter, Zap, X, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
 import { getDashboard } from '../services/dashboardService';
+import { bulkReviewForms } from '../services/adminFormsService';
+import { isLilianaPeralta } from '../types/auth';
 import type { DashboardRow } from '../types/dashboard';
 import logoCH from '../assets/images/logoCH.webp';
 
@@ -14,6 +16,14 @@ export function DashboardPage() {
   const [summary, setSummary] = useState({ pendientes: 0, completados: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Bulk review state
+  const [showBulkModal, setShowBulkModal] = useState(false);
+  const [bulkObservaciones, setBulkObservaciones] = useState('');
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkResult, setBulkResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const canBulkReview = isLilianaPeralta(user);
 
   useEffect(() => {
     let active = true;
@@ -48,6 +58,40 @@ export function DashboardPage() {
       active = false;
     };
   }, [estado, token]);
+
+  async function handleBulkReview() {
+    if (bulkObservaciones.trim().length < 5) return;
+    setBulkLoading(true);
+    setBulkResult(null);
+
+    try {
+      const res = await bulkReviewForms(token, bulkObservaciones.trim());
+      setBulkResult({ type: 'success', message: res.message });
+
+      // Reload dashboard after a short delay
+      setTimeout(async () => {
+        try {
+          const response = await getDashboard(token, estado);
+          setRows(response.data.table.rows);
+          setSummary(response.data.summary);
+        } catch { /* ignore reload error */ }
+      }, 800);
+    } catch (err) {
+      setBulkResult({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Error al procesar la aprobación masiva.',
+      });
+    } finally {
+      setBulkLoading(false);
+    }
+  }
+
+  function closeBulkModal() {
+    if (bulkLoading) return;
+    setShowBulkModal(false);
+    setBulkObservaciones('');
+    setBulkResult(null);
+  }
 
   return (
     <section className="space-y-6 pb-20">
@@ -90,15 +134,32 @@ export function DashboardPage() {
             <p className="mt-1 text-sm text-slate-500">Filtra por estado y sigue la operacion diaria.</p>
           </div>
 
-          <select
-            value={estado}
-            onChange={(event) => setEstado(event.target.value)}
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-tide"
-          >
-            <option value="">Todos los estados</option>
-            <option value="PENDIENTE">Pendientes</option>
-            <option value="COMPLETADO">Completados</option>
-          </select>
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Botón Aprobación Masiva — Solo para LILIANA PERALTA */}
+            {canBulkReview && summary.pendientes > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowBulkModal(true)}
+                className="group relative inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition-all duration-300 hover:shadow-xl hover:shadow-amber-500/40 hover:scale-[1.03] active:scale-[0.98]"
+              >
+                <Zap size={16} className="transition-transform group-hover:rotate-12" />
+                Aprobar Todos los Pendientes
+                <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white/25 px-1.5 text-[10px] font-black tabular-nums">
+                  {summary.pendientes}
+                </span>
+              </button>
+            )}
+
+            <select
+              value={estado}
+              onChange={(event) => setEstado(event.target.value)}
+              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-tide"
+            >
+              <option value="">Todos los estados</option>
+              <option value="PENDIENTE">Pendientes</option>
+              <option value="COMPLETADO">Completados</option>
+            </select>
+          </div>
         </div>
 
         {loading ? <PanelNotice tone="neutral" message="Cargando dashboard..." /> : null}
@@ -154,6 +215,147 @@ export function DashboardPage() {
           </div>
         ) : null}
       </div>
+
+      {/* ===== MODAL APROBACIÓN MASIVA ===== */}
+      {showBulkModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={closeBulkModal}
+        >
+          {/* Overlay */}
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" />
+
+          {/* Modal Card */}
+          <div
+            className="relative w-full max-w-lg rounded-[28px] bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-6 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="rounded-t-[28px] bg-gradient-to-r from-amber-500 to-orange-500 p-6 text-white">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
+                    <Zap size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold">Aprobación Masiva</h3>
+                    <p className="text-sm text-white/80">
+                      {summary.pendientes} formulario{summary.pendientes !== 1 ? 's' : ''} pendiente{summary.pendientes !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeBulkModal}
+                  disabled={bulkLoading}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white transition hover:bg-white/30 disabled:opacity-50"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-5">
+              {/* Warning info */}
+              <div className="flex gap-3 rounded-2xl border border-amber-100 bg-amber-50 p-4">
+                <AlertTriangle size={18} className="shrink-0 text-amber-600 mt-0.5" />
+                <div className="text-sm text-amber-800 leading-relaxed">
+                  <p className="font-bold">Esta acción es irreversible</p>
+                  <p className="mt-1 text-amber-700">
+                    Todos los <strong>{summary.pendientes}</strong> formularios pendientes de sus áreas asignadas serán marcados como <strong>COMPLETADO</strong> con su firma digital registrada.
+                  </p>
+                </div>
+              </div>
+
+              {/* Textarea */}
+              {!bulkResult && (
+                <>
+                  <div>
+                    <label
+                      htmlFor="bulk-observaciones"
+                      className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-500"
+                    >
+                      Observación / Descripción Global <span className="text-rose-400">*</span>
+                    </label>
+                    <textarea
+                      id="bulk-observaciones"
+                      value={bulkObservaciones}
+                      onChange={(e) => setBulkObservaciones(e.target.value)}
+                      placeholder="Escriba la observación que se aplicará a todos los formularios pendientes..."
+                      rows={4}
+                      disabled={bulkLoading}
+                      className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none transition-all focus:border-amber-400 focus:ring-2 focus:ring-amber-400/10 disabled:opacity-60 resize-none"
+                    />
+                    <p className="mt-1.5 text-[11px] text-slate-400">
+                      Mínimo 5 caracteres. {bulkObservaciones.trim().length < 5 ? (
+                        <span className="text-rose-400">({bulkObservaciones.trim().length}/5)</span>
+                      ) : (
+                        <span className="text-emerald-500">✓ Válido</span>
+                      )}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleBulkReview}
+                    disabled={bulkLoading || bulkObservaciones.trim().length < 5}
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition-all hover:shadow-xl hover:shadow-amber-500/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg"
+                  >
+                    {bulkLoading ? (
+                      <>
+                        <Loader2 size={18} className="animate-spin" />
+                        Procesando {summary.pendientes} registros...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 size={18} />
+                        Confirmar Aprobación de {summary.pendientes} Pendientes
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
+
+              {/* Result */}
+              {bulkResult && (
+                <div className={`rounded-2xl border p-5 ${
+                  bulkResult.type === 'success'
+                    ? 'border-emerald-200 bg-emerald-50'
+                    : 'border-rose-200 bg-rose-50'
+                }`}>
+                  <div className="flex items-start gap-3">
+                    {bulkResult.type === 'success' ? (
+                      <CheckCircle2 size={22} className="text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertTriangle size={22} className="text-rose-600 shrink-0 mt-0.5" />
+                    )}
+                    <div>
+                      <p className={`font-bold text-sm ${
+                        bulkResult.type === 'success' ? 'text-emerald-900' : 'text-rose-900'
+                      }`}>
+                        {bulkResult.type === 'success' ? '¡Aprobación Exitosa!' : 'Error en la Aprobación'}
+                      </p>
+                      <p className={`mt-1 text-sm ${
+                        bulkResult.type === 'success' ? 'text-emerald-700' : 'text-rose-700'
+                      }`}>
+                        {bulkResult.message}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeBulkModal}
+                    className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

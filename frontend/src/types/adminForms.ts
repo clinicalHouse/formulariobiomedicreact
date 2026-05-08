@@ -140,3 +140,14 @@ export type ReportResponse = {
     areas: ReportAreaOption[];
   };
 };
+
+// --- Aprobación masiva ---
+
+export type BulkReviewResponse = {
+  ok: true;
+  message: string;
+  data: {
+    affected: number;
+    firma: string;
+  };
+};

@@ -26,3 +26,11 @@ export function isDashboardUser(user: AuthUser | null) {
 
   return isSystemUser(user) || user.rol === 'supervisor';
 }
+
+export function isLilianaPeralta(user: AuthUser | null) {
+  if (!user) {
+    return false;
+  }
+
+  return user.username.toUpperCase().trim() === 'LILIANA PERALTA';
+}

@@ -45,6 +45,9 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/forms/review/?$         v1/admin_forms_review.php [L,QSA]
 
 RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/admin/forms/bulk-review/?$    v1/admin_forms_bulk_review.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin/forms/?$                v1/admin_forms.php [L,QSA]
 
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -7,6 +7,7 @@ import type {
   AdminFormDetailResponse,
   UpdateAdminFormPayload,
   UserSignaturesResponse,
+  BulkReviewResponse,
 } from '../types/adminForms';
 
 export function getAdminForms(token: string | null, estado = '', page = 1, limit = 15) {
@@ -60,4 +61,12 @@ export function submitFormReviewWithSignature(token: string | null, formData: Fo
 
 export function getUserSignatures(token: string | null) {
   return apiRequest<UserSignaturesResponse>('/user-signatures', { token });
+}
+
+export function bulkReviewForms(token: string | null, observaciones: string) {
+  return apiRequest<BulkReviewResponse>('/admin/forms/bulk-review', {
+    method: 'POST',
+    token,
+    body: { observaciones },
+  });
 }
