@@ -5,6 +5,17 @@ require_once dirname(__DIR__) . '/bootstrap.php';
 
 api_handle_cors();
 
+// Auto-migration: ensure 'solicitudes_restablecimiento' table exists
+$conn->query("
+    CREATE TABLE IF NOT EXISTS solicitudes_restablecimiento (
+        id INT(11) AUTO_INCREMENT PRIMARY KEY,
+        usuario_id INT(11) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        estado ENUM('PENDIENTE', 'RESUELTO') DEFAULT 'PENDIENTE',
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+");
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     api_json(['ok' => false, 'message' => 'Metodo no permitido.'], 405);
 }
