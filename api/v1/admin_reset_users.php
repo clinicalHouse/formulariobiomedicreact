@@ -124,6 +124,12 @@ if ($method === 'PUT') {
         $updatePassStmt->bind_param('si', $hashedPassword, $userId);
         $updatePassStmt->execute();
         $updatePassStmt->close();
+
+        // Resolver cualquier solicitud de restablecimiento pendiente de este usuario
+        $resolveStmt = $conn->prepare("UPDATE solicitudes_restablecimiento SET estado = 'RESUELTO' WHERE usuario_id = ? AND estado = 'PENDIENTE'");
+        $resolveStmt->bind_param('i', $userId);
+        $resolveStmt->execute();
+        $resolveStmt->close();
     }
 
     api_json([

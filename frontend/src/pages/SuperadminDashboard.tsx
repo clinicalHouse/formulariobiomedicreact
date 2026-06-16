@@ -8,10 +8,20 @@ import type { ChartAreaItem, TopResponsableItem } from '../types/dashboard';
 
 const PIE_COLORS = ['#0057b4','#00a67e','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#06b6d4','#e11d48','#a855f7','#22c55e','#eab308','#3b82f6'];
 
+export interface PendingResetItem {
+  id: number;
+  usuario_id: number;
+  username: string;
+  rol: string;
+  area: string | null;
+  created_at: string;
+}
+
 interface AdminStats {
   kpis: { total_usuarios: number; total_sedes: number; total_areas: number; usuarios_por_rol: Array<{ rol: string; total: number }>; };
   chart: Array<{ dia: string; total: number }>;
   recent_activity: Array<{ id: number; fecha: string; username: string; nombre_area: string; nombre_sede: string }>;
+  pending_resets?: PendingResetItem[];
 }
 
 function PieChart({ slices, size = 180 }: { slices: { label: string; value: number; color: string }[]; size?: number }) {
@@ -92,6 +102,38 @@ export function SuperadminDashboard() {
         <h1 className="text-4xl font-display text-ink">Dashboard de Sistemas</h1>
         <p className="text-slate-500 max-w-2xl">Gestión global de infraestructura, usuarios y salud de la plataforma Clinical House.</p>
       </div>
+
+      {/* Notificación de Restablecimientos Pendientes */}
+      {stats?.pending_resets && stats.pending_resets.length > 0 && (
+        <div className="rounded-[28px] border border-amber-200 bg-amber-50 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-panel">
+          <div className="flex gap-4">
+            <div className="p-3 bg-amber-100 text-amber-700 rounded-2xl h-fit">
+              <AlertCircle size={24} className="animate-bounce" />
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-800 text-lg">
+                Restablecimientos de clave solicitados ({stats.pending_resets.length})
+              </h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Hay usuarios solicitando cambio de contraseña.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                {stats.pending_resets.map(item => (
+                  <span key={item.id} className="inline-flex text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg">
+                    {item.username} ({item.rol})
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <a
+            href="/reset-clave"
+            className="shrink-0 rounded-2xl bg-amber-600 text-white px-5 py-3 text-sm font-semibold transition hover:bg-amber-700 text-center shadow-lg shadow-amber-600/10"
+          >
+            Ir a Restablecer Claves
+          </a>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard icon={<Users className="text-blue-600" />} title="Usuarios Totales" value={stats?.kpis.total_usuarios || 0} subtitle="Cuentas activas" />

@@ -31,6 +31,9 @@ RewriteRule ^ - [R=204,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/auth/login/?$                 v1/auth/login.php [L,QSA]
 
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^v1/auth/request-reset/?$         v1/auth/request_reset.php [L,QSA]
+
 # Admin endpoints
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^v1/admin_stats/?$                v1/admin_stats.php [L,QSA]
