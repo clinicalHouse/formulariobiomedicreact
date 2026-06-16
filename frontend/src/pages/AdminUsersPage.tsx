@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Edit, Trash2, UserPlus, Users } from 'lucide-react';
+import { Edit, Trash2, UserPlus, Users, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../authContext/AuthContext';
 import { getAdminUsers, deleteAdminUser } from '../services/adminService';
@@ -11,6 +11,10 @@ export function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('todos');
+  const [sedeFilter, setSedeFilter] = useState('todas');
 
   useEffect(() => {
     let active = true;
@@ -53,6 +57,24 @@ export function AdminUsersPage() {
     }
   }
 
+  const uniqueSedes = Array.from(
+    new Set(
+      items
+        .map(item => item.sede)
+        .filter(Boolean)
+        .flatMap(s => s!.split(',').map(x => x.trim()))
+    )
+  ).sort();
+
+  const filteredItems = items.filter(item => {
+    const matchesSearch = item.username.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRole = roleFilter === 'todos' || item.rol === roleFilter;
+    const matchesSede =
+      sedeFilter === 'todas' ||
+      (item.sede && item.sede.toLowerCase().includes(sedeFilter.toLowerCase()));
+    return matchesSearch && matchesRole && matchesSede;
+  });
+
   return (
     <section className="space-y-6">
       <div className="rounded-[28px] bg-white/85 p-6 shadow-panel sm:p-8">
@@ -80,11 +102,55 @@ export function AdminUsersPage() {
         {error ? <AdminNotice tone="error" message={error} /> : null}
 
         {!loading && !error ? (
-          <div className="overflow-x-auto">
+          <div className="space-y-6">
+            {/* Filtros de Búsqueda */}
+            <div className="grid gap-4 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:grid-cols-3">
+              {/* Búsqueda por Nombre */}
+              <div className="relative">
+                <Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Buscar usuario..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm outline-none transition focus:border-tide focus:ring-1 focus:ring-tide/20"
+                />
+              </div>
+
+              {/* Filtrar por Rol */}
+              <div>
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-tide focus:ring-1 focus:ring-tide/20"
+                >
+                  <option value="todos">Todos los Roles</option>
+                  <option value="operativo">Operativo</option>
+                  <option value="supervisor">Supervisor</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+
+              {/* Filtrar por Sede */}
+              <div>
+                <select
+                  value={sedeFilter}
+                  onChange={(e) => setSedeFilter(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-tide focus:ring-1 focus:ring-tide/20"
+                >
+                  <option value="todas">Todas las Sedes</option>
+                  {uniqueSedes.map(sede => (
+                    <option key={sede} value={sede}>{sede}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
               <>
                 {/* Mobile View: Cards */}
                 <div className="grid gap-4 sm:hidden">
-                  {items.map((item) => (
+                  {filteredItems.map((item) => (
                     <article key={item.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4 shadow-sm">
                       <div className="flex items-center justify-between border-b border-slate-200/60 pb-3">
                         <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">ID: {item.id}</span>
@@ -132,7 +198,7 @@ export function AdminUsersPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((item) => (
+                    {filteredItems.map((item) => (
                       <tr key={item.id} className="bg-slate-50 text-sm text-slate-700">
                         <td className="rounded-l-2xl px-4 py-4">{item.id}</td>
                         <td className="px-4 py-4 font-medium text-slate-900">{item.username}</td>
@@ -164,7 +230,8 @@ export function AdminUsersPage() {
                   </tbody>
                 </table>
               </>
-            {items.length === 0 ? <AdminNotice tone="neutral" message="No hay usuarios para mostrar." /> : null}
+              {filteredItems.length === 0 ? <AdminNotice tone="neutral" message="No se encontraron usuarios que coincidan con los filtros." /> : null}
+            </div>
           </div>
         ) : null}
       </div>
