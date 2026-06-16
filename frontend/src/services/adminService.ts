@@ -53,19 +53,19 @@ export function getAdminSedeDetail(token: string | null, id: number) {
   return apiRequest<{ ok: true; data: any }>(`/admin/sedes?id=${id}`, { token });
 }
 
-export function createAdminSede(token: string | null, nombre_sede: string) {
+export function createAdminSede(token: string | null, nombre_sede: string, area_ids: number[] = []) {
   return apiRequest<{ ok: true; message: string }>('/admin/sedes', {
     method: 'POST',
     token,
-    body: { nombre_sede },
+    body: { nombre_sede, area_ids },
   });
 }
 
-export function updateAdminSede(token: string | null, id: number, nombre_sede: string) {
+export function updateAdminSede(token: string | null, id: number, nombre_sede: string, area_ids: number[] = []) {
   return apiRequest<{ ok: true; message: string }>('/admin/sedes', {
     method: 'PUT',
     token,
-    body: { id, nombre_sede },
+    body: { id, nombre_sede, area_ids },
   });
 }
 

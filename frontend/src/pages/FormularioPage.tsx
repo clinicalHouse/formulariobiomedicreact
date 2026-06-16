@@ -127,7 +127,7 @@ export function FormularioPage() {
 
   const [areaQuery, setAreaQuery] = useState('');
 
-  // Filtrado de áreas basado en el responsable seleccionado
+  // Filtrado de áreas basado en el responsable seleccionado y la sede seleccionada
   const allowedNames = responsableAllowedAreas
     ? responsableAllowedAreas.split(',').map((s) => s.trim().toLowerCase())
     : [];
@@ -135,9 +135,17 @@ export function FormularioPage() {
   const visibleAreas = areas.filter((a) => {
     // Si no hay responsable seleccionado, no mostramos áreas
     if (!responsableId) return false;
-    // Si el usuario tiene "*" o está vacío (según lógica vieja), a veces permitían todo,
-    // pero el usuario dijo "SOLO las asignadas".
-    return allowedNames.includes(a.nombre_area.toLowerCase());
+    // Si no hay sede seleccionada, no mostramos áreas
+    if (!sedeId) return false;
+
+    // 1. Debe estar permitida para el responsable
+    const isAllowedForResponsable = allowedNames.includes(a.nombre_area.toLowerCase());
+
+    // 2. Debe pertenecer a la sede seleccionada
+    const selectedSedeObj = sedes.find((s) => s.id === Number(sedeId));
+    const belongsToSede = selectedSedeObj?.areas?.includes(a.id) ?? false;
+
+    return isAllowedForResponsable && belongsToSede;
   });
 
   const filteredAreas = visibleAreas.filter((a) =>

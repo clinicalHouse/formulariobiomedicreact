@@ -1,6 +1,7 @@
 export type Sede = {
   id: number;
   nombre_sede: string;
+  areas?: number[];
 };
 
 export type Area = {
