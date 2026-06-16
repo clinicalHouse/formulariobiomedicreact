@@ -18,7 +18,7 @@ export function AdminUserFormPage() {
   const [password, setPassword] = useState('');
   const [rol, setRol] = useState('operativo');
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
-  const [selectedSede, setSelectedSede] = useState('');
+  const [selectedSedes, setSelectedSedes] = useState<string[]>([]);
   const [allAreas, setAllAreas] = useState<AreaItem[]>([]);
   const [allSedes, setAllSedes] = useState<SedeItem[]>([]);
 
@@ -64,6 +64,8 @@ export function AdminUserFormPage() {
           setRol(userRes.data.rol);
           const areasStr = userRes.data.area || '';
           setSelectedAreas(areasStr.split(',').map((a: string) => a.trim()).filter(Boolean));
+          const sedesStr = userRes.data.sede || '';
+          setSelectedSedes(sedesStr.split(',').map((s: string) => s.trim()).filter(Boolean));
         }
         setError(null);
       } catch (requestError) {
@@ -99,7 +101,7 @@ export function AdminUserFormPage() {
       rol,
       area: selectedAreas.join(', '),
       ...(password ? { password } : {}),
-      ...(selectedSede ? { sede: selectedSede } : {}),
+      sede: selectedSedes.join(', '),
     };
 
     try {
@@ -122,6 +124,14 @@ export function AdminUserFormPage() {
       current.includes(areaName) 
         ? current.filter(a => a !== areaName) 
         : [...current, areaName]
+    );
+  }
+
+  function toggleSede(sedeName: string) {
+    setSelectedSedes(current => 
+      current.includes(sedeName) 
+        ? current.filter(s => s !== sedeName) 
+        : [...current, sedeName]
     );
   }
 
@@ -319,36 +329,44 @@ export function AdminUserFormPage() {
           <section className="rounded-[28px] bg-white p-6 shadow-panel sm:p-8">
             <div className="flex items-center gap-3 text-tide mb-2">
               <Building2 size={20} />
-              <h3 className="font-semibold text-slate-800">Paso 4 — Sede (Opcional)</h3>
+              <h3 className="font-semibold text-slate-800">Paso 4 — Asignación de Sedes (Opcional)</h3>
             </div>
             <p className="text-sm text-slate-500 mb-5">
-              Si aplica, asigna la sede principal de este usuario.
+              Selecciona las sedes que este usuario podrá vigilar y gestionar.
             </p>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setSelectedSede('')}
-                className={`rounded-2xl px-4 py-3 text-sm text-left transition-all border ${
-                  selectedSede === ''
-                    ? 'bg-slate-200 text-slate-800 border-slate-300 font-bold'
-                    : 'bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100'
-                }`}
-              >
-                Sin sede asignada
-              </button>
+
+            {selectedSedes.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {selectedSedes.map(name => (
+                  <span key={name} className="inline-flex items-center gap-1.5 rounded-full bg-tide/10 px-3 py-1.5 text-xs font-bold text-tide border border-tide/20">
+                    <Check size={12} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-[320px] overflow-y-auto pr-1">
               {allSedes.map((sede) => (
                 <button
                   key={sede.id}
                   type="button"
-                  onClick={() => setSelectedSede(sede.nombre_sede)}
+                  onClick={() => toggleSede(sede.nombre_sede)}
                   className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm transition-all border ${
-                    selectedSede === sede.nombre_sede
+                    selectedSedes.includes(sede.nombre_sede)
                       ? 'bg-tide/10 text-tide border-tide/30 shadow-sm font-bold'
                       : 'bg-slate-50 text-slate-600 border-transparent hover:bg-slate-100 hover:border-slate-200'
                   }`}
                 >
-                  <Building2 size={14} className={selectedSede === sede.nombre_sede ? 'text-tide' : 'text-slate-400'} />
-                  {sede.nombre_sede}
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all ${
+                    selectedSedes.includes(sede.nombre_sede)
+                      ? 'bg-tide border-tide text-white'
+                      : 'border-slate-300 bg-white'
+                  }`}>
+                    {selectedSedes.includes(sede.nombre_sede) && <Check size={12} strokeWidth={3} />}
+                  </span>
+                  <Building2 size={14} className={selectedSedes.includes(sede.nombre_sede) ? 'text-tide' : 'text-slate-400'} />
+                  <span className="leading-tight">{sede.nombre_sede}</span>
                 </button>
               ))}
             </div>

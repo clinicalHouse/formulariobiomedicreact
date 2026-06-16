@@ -56,6 +56,15 @@ if (!api_is_system_user($user)) {
     $where[] = "a.nombre_area IN ($placeholders)";
     $types .= str_repeat('s', count($areas));
     array_push($params, ...$areas);
+
+    // Filter by sedes if assigned
+    $sedes = api_sede_names($user);
+    if ($sedes !== []) {
+        $sedePlaceholders = implode(',', array_fill(0, count($sedes), '?'));
+        $where[] = "s.nombre_sede IN ($sedePlaceholders)";
+        $types .= str_repeat('s', count($sedes));
+        array_push($params, ...$sedes);
+    }
 }
 
 if ($estado !== '') {
@@ -73,6 +82,7 @@ $summarySql = "SELECT
 FROM formulario_parte1 f
 JOIN usuarios u ON f.responsable = u.id
 LEFT JOIN areas a ON f.area_id = a.id
+LEFT JOIN sedes s ON f.sede_id = s.id
 $whereSql";
 
 $summaryStmt = $conn->prepare($summarySql);
@@ -85,6 +95,7 @@ $countSql = "SELECT COUNT(*) AS total
 FROM formulario_parte1 f
 JOIN usuarios u ON f.responsable = u.id
 LEFT JOIN areas a ON f.area_id = a.id
+LEFT JOIN sedes s ON f.sede_id = s.id
 $whereSql";
 $countStmt = $conn->prepare($countSql);
 api_bind_dynamic_params($countStmt, $types, $params);

@@ -6,13 +6,19 @@ require_once __DIR__ . '/bootstrap.php';
 api_handle_cors();
 $user = api_require_dashboard_user();
 
+// Auto-migration: ensure 'sede' column exists in 'usuarios' table
+$checkSedeCol = $conn->query("SHOW COLUMNS FROM usuarios LIKE 'sede'");
+if ($checkSedeCol && $checkSedeCol->num_rows === 0) {
+    $conn->query("ALTER TABLE usuarios ADD COLUMN sede VARCHAR(255) DEFAULT NULL");
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
     $id = (int) ($_GET['id'] ?? 0);
 
     if ($id > 0) {
-        $stmt = $conn->prepare('SELECT id, username, rol, area, created_at FROM usuarios WHERE id = ? LIMIT 1');
+        $stmt = $conn->prepare('SELECT id, username, rol, area, sede, created_at FROM usuarios WHERE id = ? LIMIT 1');
         $stmt->bind_param('i', $id);
         $stmt->execute();
         $userItem = $stmt->get_result()->fetch_assoc();
@@ -50,6 +56,7 @@ if ($method === 'GET') {
                 'username' => $userItem['username'],
                 'rol' => $frontRol,
                 'area' => $userItem['area'],
+                'sede' => $userItem['sede'],
                 'created_at' => $userItem['created_at'],
             ],
         ]);
@@ -70,7 +77,7 @@ if ($method === 'GET') {
         array_push($whereParams, ...$allowedAreas);
     }
 
-    $sql = 'SELECT id, username, rol, area, created_at FROM usuarios';
+    $sql = 'SELECT id, username, rol, area, sede, created_at FROM usuarios';
     if ($whereClauses) {
         $sql .= ' WHERE ' . implode(' AND ', $whereClauses);
     }
@@ -91,6 +98,7 @@ if ($method === 'GET') {
             'username' => $row['username'],
             'rol' => $rolMapInv[$row['rol']] ?? $row['rol'],
             'area' => $row['area'],
+            'sede' => $row['sede'],
             'created_at' => $row['created_at'],
         ];
     }
@@ -104,6 +112,7 @@ if ($method === 'POST') {
     $password = trim((string) ($body['password'] ?? ''));
     $rol = trim((string) ($body['rol'] ?? 'operativo'));
     $area = trim((string) ($body['area'] ?? ''));
+    $sede = trim((string) ($body['sede'] ?? ''));
 
     if ($username === '') {
         api_json(['ok' => false, 'message' => 'El nombre de usuario es obligatorio.'], 422);
@@ -141,8 +150,8 @@ if ($method === 'POST') {
 
     // Operativos: contraseña vacía; otros roles: hash bcrypt
     $storedPassword = ($password !== '') ? password_hash($password, PASSWORD_BCRYPT) : '';
-    $stmt = $conn->prepare('INSERT INTO usuarios (username, password, rol, area) VALUES (?, ?, ?, ?)');
-    $stmt->bind_param('ssss', $username, $storedPassword, $dbRol, $area);
+    $stmt = $conn->prepare('INSERT INTO usuarios (username, password, rol, area, sede) VALUES (?, ?, ?, ?, ?)');
+    $stmt->bind_param('sssss', $username, $storedPassword, $dbRol, $area, $sede);
 
     if ($stmt->execute()) {
         api_json(['ok' => true, 'message' => 'Usuario creado correctamente.'], 201);
@@ -158,6 +167,7 @@ if ($method === 'PUT') {
     $password = trim((string) ($body['password'] ?? ''));
     $rol = trim((string) ($body['rol'] ?? ''));
     $area = trim((string) ($body['area'] ?? ''));
+    $sede = trim((string) ($body['sede'] ?? ''));
 
     if ($id <= 0) {
         api_json(['ok' => false, 'message' => 'ID invalido.'], 422);
@@ -191,11 +201,11 @@ if ($method === 'PUT') {
 
     if ($password !== '') {
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-        $stmt = $conn->prepare('UPDATE usuarios SET username = ?, password = ?, rol = ?, area = ? WHERE id = ?');
-        $stmt->bind_param('ssssi', $username, $hashedPassword, $dbRol, $area, $id);
+        $stmt = $conn->prepare('UPDATE usuarios SET username = ?, password = ?, rol = ?, area = ?, sede = ? WHERE id = ?');
+        $stmt->bind_param('sssssi', $username, $hashedPassword, $dbRol, $area, $sede, $id);
     } else {
-        $stmt = $conn->prepare('UPDATE usuarios SET username = ?, rol = ?, area = ? WHERE id = ?');
-        $stmt->bind_param('sssi', $username, $dbRol, $area, $id);
+        $stmt = $conn->prepare('UPDATE usuarios SET username = ?, rol = ?, area = ?, sede = ? WHERE id = ?');
+        $stmt->bind_param('ssssi', $username, $dbRol, $area, $sede, $id);
     }
 
     if ($stmt->execute()) {

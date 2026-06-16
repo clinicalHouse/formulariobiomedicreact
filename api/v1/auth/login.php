@@ -28,6 +28,7 @@ if (
         'username' => $config['local_demo']['username'],
         'rol' => $config['local_demo']['role'],
         'area' => $config['local_demo']['area'],
+        'sede' => '',
     ];
 
     api_json([
@@ -37,7 +38,7 @@ if (
     ]);
 }
 
-$stmt = $conn->prepare('SELECT id, username, rol, area, password FROM usuarios WHERE username = ? LIMIT 1');
+$stmt = $conn->prepare('SELECT id, username, rol, area, sede, password FROM usuarios WHERE username = ? LIMIT 1');
 $stmt->bind_param('s', $username);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -58,5 +59,6 @@ api_json([
         'username' => $user['username'],
         'rol' => $user['rol'],
         'area' => $user['area'],
+        'sede' => $user['sede'],
     ],
 ]);

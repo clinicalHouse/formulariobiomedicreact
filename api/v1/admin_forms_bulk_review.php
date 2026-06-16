@@ -49,10 +49,13 @@ if ($areas === []) {
     api_json(['ok' => false, 'message' => 'No tiene áreas asignadas.'], 422);
 }
 
-// --- UPDATE masivo: solo PENDIENTE y dentro de sus áreas ---
+$sedes = api_sede_names($user);
+
+// --- UPDATE masivo: solo PENDIENTE, dentro de sus áreas y sedes asignadas ---
 $placeholders = implode(',', array_fill(0, count($areas), '?'));
 $sql = "UPDATE formulario_parte1 f
     JOIN areas a ON f.area_id = a.id
+    LEFT JOIN sedes s ON f.sede_id = s.id
     SET f.estado = 'COMPLETADO',
         f.supervisor_observaciones = ?,
         f.supervisor_firma = ?
@@ -61,6 +64,13 @@ $sql = "UPDATE formulario_parte1 f
 
 $types = 'ss' . str_repeat('s', count($areas));
 $params = [$observaciones, $firma_path, ...$areas];
+
+if ($sedes !== []) {
+    $sedePlaceholders = implode(',', array_fill(0, count($sedes), '?'));
+    $sql .= " AND s.nombre_sede IN ($sedePlaceholders)";
+    $types .= str_repeat('s', count($sedes));
+    $params = array_merge($params, $sedes);
+}
 
 $stmt = $conn->prepare($sql);
 api_bind_dynamic_params($stmt, $types, $params);

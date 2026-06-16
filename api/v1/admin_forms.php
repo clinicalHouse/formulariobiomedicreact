@@ -100,6 +100,15 @@ if ($method === 'GET') {
             // No areas assigned means no access to list if not system
             api_json(['ok' => true, 'data' => ['items' => [], 'total' => 0, 'pagination' => ['total' => 0, 'page' => 1, 'limit' => $limit, 'pages' => 0]]]);
         }
+
+        // Sede filtering if assigned
+        $sedes = api_sede_names($user);
+        if ($sedes !== []) {
+            $sedePlaceholders = implode(',', array_fill(0, count($sedes), '?'));
+            $whereSqlArr[] = "s.nombre_sede IN ($sedePlaceholders)";
+            $types .= str_repeat('s', count($sedes));
+            array_push($params, ...$sedes);
+        }
     }
 
     $whereSql = $whereSqlArr ? 'WHERE ' . implode(' AND ', $whereSqlArr) : '';

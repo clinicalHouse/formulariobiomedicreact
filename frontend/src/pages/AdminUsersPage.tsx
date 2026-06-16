@@ -95,6 +95,7 @@ export function AdminUsersPage() {
                       <div className="py-3">
                         <h4 className="text-lg font-bold text-slate-900 leading-tight">{item.username}</h4>
                         <p className="mt-1 text-sm text-slate-500">Áreas: <span className="font-medium text-slate-700">{item.area || 'Sin areas'}</span></p>
+                        <p className="mt-1 text-sm text-slate-500">Sedes: <span className="font-medium text-slate-700">{item.sede || 'Sin sedes'}</span></p>
                       </div>
                       <div className="pt-2 flex gap-2">
                         <Link
@@ -126,6 +127,7 @@ export function AdminUsersPage() {
                       <th className="px-4">Usuario</th>
                       <th className="px-4">Rol</th>
                       <th className="px-4">Areas</th>
+                      <th className="px-4">Sedes</th>
                       <th className="px-4 text-center">Acciones</th>
                     </tr>
                   </thead>
@@ -136,6 +138,7 @@ export function AdminUsersPage() {
                         <td className="px-4 py-4 font-medium text-slate-900">{item.username}</td>
                         <td className="px-4 py-4">{item.rol}</td>
                         <td className="px-4 py-4">{item.area || 'Sin areas'}</td>
+                        <td className="px-4 py-4">{item.sede || 'Sin sedes'}</td>
                         <td className="rounded-r-2xl px-4 py-4 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <Link

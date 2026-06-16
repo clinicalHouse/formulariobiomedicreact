@@ -78,11 +78,21 @@ if (!api_is_system_user($user)) {
             ],
         ]);
     }
+
+    // Filtro por sedes asignadas si existen
+    $sedes = api_sede_names($user);
+    if ($sedes !== []) {
+        $sedePlaceholders = implode(',', array_fill(0, count($sedes), '?'));
+        $whereParts[] = "s.nombre_sede IN ($sedePlaceholders)";
+        $types .= str_repeat('s', count($sedes));
+        array_push($params, ...$sedes);
+    }
 }
 
 $fromClause = "FROM formulario_parte1 f
     JOIN usuarios u ON f.responsable = u.id
-    LEFT JOIN areas a ON f.area_id = a.id";
+    LEFT JOIN areas a ON f.area_id = a.id
+    LEFT JOIN sedes s ON f.sede_id = s.id";
 
 $whereSql = $whereParts !== [] ? 'WHERE ' . implode(' AND ', $whereParts) : '';
 

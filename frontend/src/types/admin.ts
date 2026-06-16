@@ -3,6 +3,7 @@ export type AdminUserItem = {
   username: string;
   rol: string;
   area: string | null;
+  sede: string | null;
   created_at: string;
 };
 

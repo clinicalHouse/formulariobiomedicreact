@@ -3,6 +3,7 @@ export type AuthUser = {
   username: string;
   rol: string;
   area: string | null;
+  sede: string | null;
 };
 
 export type LoginResponse = {

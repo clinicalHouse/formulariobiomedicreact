@@ -91,6 +91,7 @@ function api_issue_token(array $user): string
         'username' => $user['username'],
         'rol' => $user['rol'],
         'area' => $user['area'] ?? null,
+        'sede' => $user['sede'] ?? null,
         'exp' => time() + 60 * 60 * 24,
     ], JSON_UNESCAPED_UNICODE));
 
@@ -205,6 +206,16 @@ function api_area_names(array $user): array
     }
 
     return array_values(array_filter(array_map('trim', explode(',', $area))));
+}
+
+function api_sede_names(array $user): array
+{
+    $sede = trim((string) ($user['sede'] ?? ''));
+    if ($sede === '') {
+        return [];
+    }
+
+    return array_values(array_filter(array_map('trim', explode(',', $sede))));
 }
 
 function api_bind_dynamic_params(mysqli_stmt $stmt, string $types, array $values): void

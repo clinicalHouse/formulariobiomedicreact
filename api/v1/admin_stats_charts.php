@@ -10,10 +10,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     api_json(['ok' => false, 'message' => 'Metodo no permitido.'], 405);
 }
 
-// === Filtrado por áreas del supervisor ===
-$areaFilter = '';
-$areaTypes = '';
-$areaParams = [];
+// === Filtrado por áreas y sedes del supervisor ===
+$authFilter = '';
+$authTypes = '';
+$authParams = [];
 
 if (!api_is_system_user($user)) {
     $areas = api_area_names($user);
@@ -28,22 +28,31 @@ if (!api_is_system_user($user)) {
         ]);
     }
     $placeholders = implode(',', array_fill(0, count($areas), '?'));
-    $areaFilter = "AND a.nombre_area IN ($placeholders)";
-    $areaTypes = str_repeat('s', count($areas));
-    $areaParams = $areas;
+    $authFilter = "AND a.nombre_area IN ($placeholders)";
+    $authTypes = str_repeat('s', count($areas));
+    $authParams = $areas;
+
+    $sedes = api_sede_names($user);
+    if ($sedes !== []) {
+        $sedePlaceholders = implode(',', array_fill(0, count($sedes), '?'));
+        $authFilter .= " AND s.nombre_sede IN ($sedePlaceholders)";
+        $authTypes .= str_repeat('s', count($sedes));
+        $authParams = array_merge($authParams, $sedes);
+    }
 }
 
 // 1. Distribución por área (para torta)
 $sqlArea = "SELECT a.nombre_area AS area, COUNT(*) AS total
     FROM formulario_parte1 f
     LEFT JOIN areas a ON f.area_id = a.id
-    WHERE a.nombre_area IS NOT NULL $areaFilter
+    LEFT JOIN sedes s ON f.sede_id = s.id
+    WHERE a.nombre_area IS NOT NULL $authFilter
     GROUP BY a.nombre_area
     ORDER BY total DESC";
 
 $stmtArea = $conn->prepare($sqlArea);
-if ($areaParams !== []) {
-    api_bind_dynamic_params($stmtArea, $areaTypes, $areaParams);
+if ($authParams !== []) {
+    api_bind_dynamic_params($stmtArea, $authTypes, $authParams);
 }
 $stmtArea->execute();
 $resultArea = $stmtArea->get_result();
@@ -63,11 +72,12 @@ $sqlEstado = "SELECT
     SUM(CASE WHEN f.estado = 'COMPLETADO' THEN 1 ELSE 0 END) AS completados
     FROM formulario_parte1 f
     LEFT JOIN areas a ON f.area_id = a.id
-    WHERE 1=1 $areaFilter";
+    LEFT JOIN sedes s ON f.sede_id = s.id
+    WHERE 1=1 $authFilter";
 
 $stmtEstado = $conn->prepare($sqlEstado);
-if ($areaParams !== []) {
-    api_bind_dynamic_params($stmtEstado, $areaTypes, $areaParams);
+if ($authParams !== []) {
+    api_bind_dynamic_params($stmtEstado, $authTypes, $authParams);
 }
 $stmtEstado->execute();
 $estadoRow = $stmtEstado->get_result()->fetch_assoc();
@@ -84,14 +94,15 @@ $sqlTop = "SELECT u.username, COUNT(*) AS total,
     FROM formulario_parte1 f
     JOIN usuarios u ON f.responsable = u.id
     LEFT JOIN areas a ON f.area_id = a.id
-    WHERE 1=1 $areaFilter
+    LEFT JOIN sedes s ON f.sede_id = s.id
+    WHERE 1=1 $authFilter
     GROUP BY u.id, u.username
     ORDER BY total DESC
     LIMIT 10";
 
 $stmtTop = $conn->prepare($sqlTop);
-if ($areaParams !== []) {
-    api_bind_dynamic_params($stmtTop, $areaTypes, $areaParams);
+if ($authParams !== []) {
+    api_bind_dynamic_params($stmtTop, $authTypes, $authParams);
 }
 $stmtTop->execute();
 $resultTop = $stmtTop->get_result();
