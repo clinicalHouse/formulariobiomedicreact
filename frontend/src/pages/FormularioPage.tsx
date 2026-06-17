@@ -4,6 +4,14 @@ import { getFormularioOptions, searchResponsables, submitFormulario } from '../s
 import type { Area, ResponsableLookupItem, Sede } from '../types/formulario';
 import logoCH from '../assets/images/logoCH.webp';
 
+function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export function FormularioPage() {
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
@@ -129,27 +137,28 @@ export function FormularioPage() {
 
   // Filtrado de áreas basado en el responsable seleccionado y la sede seleccionada
   const allowedNames = responsableAllowedAreas
-    ? responsableAllowedAreas.split(',').map((s) => s.trim().toLowerCase())
+    ? responsableAllowedAreas.split(',').map((s) => normalizeText(s))
     : [];
+
+  const selectedSedeObj = sedes.find((s) => s.id === Number(sedeId));
+  const selectedSedeAreaIds = selectedSedeObj?.areas ?? [];
+  const hasSedeAreaMapping = selectedSedeAreaIds.length > 0;
 
   const visibleAreas = areas.filter((a) => {
     // Si no hay responsable seleccionado, no mostramos áreas
     if (!responsableId) return false;
     // Si no hay sede seleccionada, no mostramos áreas
-    if (!sedeId) return false;
-
     // 1. Debe estar permitida para el responsable
-    const isAllowedForResponsable = allowedNames.includes(a.nombre_area.toLowerCase());
+    const isAllowedForResponsable = allowedNames.includes(normalizeText(a.nombre_area));
 
-    // 2. Debe pertenecer a la sede seleccionada
-    const selectedSedeObj = sedes.find((s) => s.id === Number(sedeId));
-    const belongsToSede = selectedSedeObj?.areas?.includes(a.id) ?? false;
+    // 2. Intersecta con sede solo si existe mapeo; si no, deja pasar áreas permitidas.
+    const belongsToSede = !sedeId || !hasSedeAreaMapping || selectedSedeAreaIds.includes(a.id);
 
     return isAllowedForResponsable && belongsToSede;
   });
 
   const filteredAreas = visibleAreas.filter((a) =>
-    a.nombre_area.toLowerCase().includes(areaQuery.toLowerCase()),
+    normalizeText(a.nombre_area).includes(normalizeText(areaQuery)),
   );
 
   const allFilteredSelected =
@@ -212,7 +221,10 @@ export function FormularioPage() {
             </span>
             <select
               value={sedeId}
-              onChange={(event) => setSedeId(event.target.value)}
+              onChange={(event) => {
+                setSedeId(event.target.value);
+                setSelectedAreas([]);
+              }}
               className="w-full h-14 rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-5 text-base font-medium text-slate-700 outline-none focus:border-[#0057b4] focus:bg-white transition-all appearance-none cursor-pointer sm:text-sm sm:h-16"
               required
             >
@@ -372,9 +384,13 @@ export function FormularioPage() {
                 })
               ) : (
                 <div className="col-span-full py-10 text-center text-sm text-slate-400 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-100">
-                  {areaQuery 
-                    ? `No se encontraron áreas con "${areaQuery}"`
-                    : "No tienes áreas asignadas en el sistema."}
+                  {!sedeId
+                    ? 'Selecciona una sede para ver las áreas disponibles.'
+                    : areaQuery
+                      ? `No se encontraron áreas con "${areaQuery}"`
+                      : hasSedeAreaMapping
+                        ? 'No tienes áreas asignadas en el sistema.'
+                        : 'La sede no tiene áreas asociadas todavía.'}
                 </div>
               )
             ) : (
