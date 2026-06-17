@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, Clock3, Eye, ListFilter, Users, Building2, MapPin, Activity, ShieldCheck, UserCheck, AlertCircle, BarChart3, Trophy } from 'lucide-react';
+import { ClipboardCheck, Clock3, Eye, ListFilter, Users, Building2, MapPin, Activity, ShieldCheck, UserCheck, AlertCircle, BarChart3, Trophy, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../authContext/AuthContext';
-import { getAdminStats } from '../services/adminService';
+import { getAdminStats, resolveResetRequest } from '../services/adminService';
 import { getDashboardCharts } from '../services/dashboardService';
 import type { ChartAreaItem, TopResponsableItem } from '../types/dashboard';
 
@@ -92,6 +92,26 @@ export function SuperadminDashboard() {
     loadAll();
   }, [token]);
 
+  const handleResolve = async (id: number) => {
+    if (!confirm('¿Marcar como resuelto?')) return;
+    try {
+      const res = await resolveResetRequest(token, id);
+      if (res.ok) {
+        setStats(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            pending_resets: prev.pending_resets?.filter(r => r.id !== id)
+          };
+        });
+      } else {
+        alert(res.message || 'Error al resolver');
+      }
+    } catch (err) {
+      alert('Error de conexión al resolver');
+    }
+  };
+
   if (loading) return <div className="p-8 text-center text-slate-500 animate-pulse">Cargando centro de mando de sistemas...</div>;
   if (error) return <div className="p-8 text-rose-600 bg-rose-50 rounded-2xl border border-rose-200 m-6">{error}</div>;
 
@@ -119,9 +139,18 @@ export function SuperadminDashboard() {
               </p>
               <div className="flex flex-wrap gap-2 mt-3">
                 {stats.pending_resets.map(item => (
-                  <span key={item.id} className="inline-flex text-[11px] font-bold bg-white text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg">
-                    {item.username} ({item.rol})
-                  </span>
+                  <div key={item.id} className="inline-flex items-center gap-1.5 bg-white border border-slate-200 pl-2.5 pr-1.5 py-1 rounded-lg">
+                    <span className="text-[11px] font-bold text-slate-700">
+                      {item.username} ({item.rol})
+                    </span>
+                    <button 
+                      onClick={() => handleResolve(item.id)}
+                      className="text-slate-400 hover:text-emerald-600 transition-colors rounded-full p-0.5 hover:bg-emerald-50"
+                      title="Marcar como resuelto"
+                    >
+                      <CheckCircle2 size={14} />
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>

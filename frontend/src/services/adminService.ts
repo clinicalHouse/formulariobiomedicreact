@@ -79,3 +79,11 @@ export function deleteAdminSede(token: string | null, id: number) {
 export function getAdminStats(token: string | null) {
   return apiRequest<{ ok: true; data: any }>('/admin_stats', { token });
 }
+
+export function resolveResetRequest(token: string | null, id: number) {
+  return apiRequest<{ ok: true; message: string }>('/admin_resolve_reset', {
+    method: 'POST',
+    token,
+    body: { id },
+  });
+}
