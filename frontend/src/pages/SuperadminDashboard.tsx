@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { ClipboardCheck, Clock3, Eye, ListFilter, Users, Building2, MapPin, Activity, ShieldCheck, UserCheck, AlertCircle, BarChart3, Trophy, CheckCircle2 } from 'lucide-react';
+import { ClipboardCheck, Clock3, Eye, ListFilter, Users, Building2, MapPin, Activity, ShieldCheck, UserCheck, AlertCircle, BarChart3, Trophy, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../authContext/AuthContext';
 import { getAdminStats, resolveResetRequest } from '../services/adminService';
 import { getDashboardCharts } from '../services/dashboardService';
@@ -145,10 +145,10 @@ export function SuperadminDashboard() {
                     </span>
                     <button 
                       onClick={() => handleResolve(item.id)}
-                      className="text-slate-400 hover:text-emerald-600 transition-colors rounded-full p-0.5 hover:bg-emerald-50"
-                      title="Marcar como resuelto"
+                      className="text-slate-400 hover:text-rose-600 transition-colors rounded-full p-0.5 hover:bg-rose-50"
+                      title="Quitar notificación"
                     >
-                      <CheckCircle2 size={14} />
+                      <X size={14} strokeWidth={3} />
                     </button>
                   </div>
                 ))}
